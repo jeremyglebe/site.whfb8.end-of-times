@@ -18,7 +18,7 @@ Research precedes campaign invention. The first pass is building:
 - a distinction between canonical outcomes and possible campaign branches; and
 - a record of official scenario support in each rules volume.
 
-Nagash Chapter 1, “An Accursed Alliance,” is the first completed research slice.
+Nagash and Glottkin are now mapped as complete volumes. The public research pages contain 84 chronology entries, 45 battle records, and cross-references for all 25 official scenario frameworks across the first two rules books. Khaine is next.
 
 ## Public and private material
 

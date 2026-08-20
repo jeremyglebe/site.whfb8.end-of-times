@@ -7,9 +7,9 @@ The following official sources are present in the private searchable archive. PD
 | 1 | Nagash — Book I: The Narrative | Narrative | 607 | Complete canonical map; narrative portion through PDF p. 486 |
 | 1a | Nagash — Book II: The Rules | Rules | 121 | All 19 narrative scenarios cross-referenced |
 | 1b | Nagash — Official Update v1.0 | Update | 1 | Applied to the Ruined Lahmia scenario note |
-| 2 | Glottkin — Book I: The Narrative | Narrative | 131 | Indexed |
-| 2a | Glottkin — Book II: The Rules | Rules | 66 | Indexed |
-| 2b | Glottkin — Official Update v1.0 | Update | 1 | Indexed |
+| 2 | Glottkin — Book I: The Narrative | Narrative | 131 | Complete canonical map; narrative portion through PDF p. 129 |
+| 2a | Glottkin — Book II: The Rules | Rules | 66 | All 6 narrative scenario frameworks cross-referenced |
+| 2b | Glottkin — Official Update v1.0 | Update | 1 | Both errata applied to scenario notes |
 | 3 | Khaine — Book I: The Narrative | Narrative | 147 | Indexed |
 | 3a | Khaine — Book II: The Rules | Rules | 58 | Indexed |
 | 4 | Thanquol — Book I: The Narrative | Narrative | 235 | Indexed |

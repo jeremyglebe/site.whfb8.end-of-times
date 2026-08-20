@@ -353,8 +353,13 @@ a { color: inherit; text-decoration: none; }
   text-transform: uppercase;
 }
 
-.research-nav > a:last-child:hover,
-.research-nav > a:last-child:focus-visible {
+.research-links {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.research-links a:hover,
+.research-links a:focus-visible {
   color: var(--gold);
 }
 

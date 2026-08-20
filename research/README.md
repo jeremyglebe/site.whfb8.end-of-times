@@ -25,7 +25,9 @@ The 8.5 End Times compilation may later assist mechanical conversion. It is not 
 
 ## Current state
 
-The complete Nagash volume is mapped: its prologue and five narrative chapters, 48 chronology entries, 29 battle records, and all 19 official Book II narrative scenarios. Glottkin is next, after review of the Nagash ledger.
+The complete Nagash volume is mapped: its prologue and five narrative chapters, 48 chronology entries, 29 battle records, and all 19 official Book II narrative scenarios.
+
+The complete Glottkin volume is also mapped: its prologue and four narrative chapters, 36 chronology entries, 16 battle records, and all six official Book II scenario frameworks. The Battle of Marienburg framework includes an optional three-battle mini-campaign. Khaine is next.
 
 ## Copyright boundary
 
