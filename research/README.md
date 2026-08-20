@@ -11,6 +11,8 @@ The purpose of this phase is to establish what happens in the canonical End Time
 5. Record dependencies and unresolved questions without prematurely choosing campaign branches.
 6. Verify important names, dates, quotations, and unclear OCR against the paired scan image.
 
+Each narrative volume is completed as one research pass before review begins on the next. Chapter boundaries organise the ledger, but are not separate handoff points.
+
 ## Evidence policy
 
 - **High confidence:** explicitly stated by the source and legible in the scan.
@@ -20,6 +22,10 @@ The purpose of this phase is to establish what happens in the canonical End Time
 Book I is the narrative authority. Book II is authoritative for its scenarios and game rules, but its short scenario introductions do not replace the full narrative account.
 
 The 8.5 End Times compilation may later assist mechanical conversion. It is not a narrative authority.
+
+## Current state
+
+The complete Nagash volume is mapped: its prologue and five narrative chapters, 48 chronology entries, 29 battle records, and all 19 official Book II narrative scenarios. Glottkin is next, after review of the Nagash ledger.
 
 ## Copyright boundary
 

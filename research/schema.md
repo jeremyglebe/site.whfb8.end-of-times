@@ -27,7 +27,7 @@ The site uses stable identifiers so later campaign branches can refer to canonic
 | Canonical result | Outcome in the narrative |
 | Immediate consequences | Changes created by that result |
 | Official support | Matching Book II scenario and page range, if any |
-| Campaign function | Why the event may merit play or branching |
+| Campaign function | Deferred assessment of why the event may merit play or branching |
 | Dependencies | Required earlier state and affected later events |
 | Open alternatives | Possibilities to investigate later, not assumed branches |
 | Confidence and notes | Source problems or interpretive cautions |
@@ -35,3 +35,5 @@ The site uses stable identifiers so later campaign branches can refer to canonic
 ## Design rule
 
 Canonical facts and campaign inventions must remain visibly distinct. A plausible alternate outcome is still an original design choice, not something supported by the source merely because the source leaves room for it.
+
+During the initial five-volume mapping phase, campaign function, dependencies, and open alternatives may remain unset. They are design fields, not requirements for declaring the canonical record complete.
