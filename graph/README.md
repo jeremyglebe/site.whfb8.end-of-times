@@ -16,7 +16,8 @@ The graph deliberately keeps independent meanings independent:
 - **Fill color** identifies story events, narrative-only battles, and playable battles.
 - **Shape** distinguishes ordinary moments from endings and, later, decisions.
 - **Outer treatment** identifies provenance: double ivory for published End Times canon, blue for the standalone fan-book prelude, and no canonical ring for an official alternate.
-- **Edges** show sequence, result-dependent paths, optional interludes, and source bridges.
+- **Directed edges** point from the earlier or prerequisite moment toward the later event or outcome. Selecting or hovering a node labels its immediate routes; zooming in reveals labels between visible event names.
+- **The detail panel** lists every incoming and outgoing connection for the selected node, including branch conditions and repeat loops, and can be used to step through the graph.
 
 Future campaign-authored decision nodes will use diamonds. They should never receive the canonical double outline merely because they branch from a canonical event.
 

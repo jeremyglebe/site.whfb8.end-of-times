@@ -89,6 +89,7 @@
 
           <div class="control-block graph-legend">
             <p class="control-label">Provenance</p>
+            <div class="legend-row direction-row"><i class="direction-arrow" aria-hidden="true"></i><span><strong>Arrow direction</strong> Earlier event → later event</span></div>
             <div class="legend-row"><i class="canon-ring" aria-hidden="true"></i><span><strong>Double outline</strong> Published canon</span></div>
             <div class="legend-row"><i class="prelude-ring" aria-hidden="true"></i><span><strong>Blue outline</strong> Standalone fan-book prelude</span></div>
             <div class="legend-row"><i class="alternate-square" aria-hidden="true"></i><span><strong>Square</strong> Official, noncanonical result</span></div>
@@ -107,17 +108,17 @@
           <div class="graph-book-key" aria-hidden="true">
             <span>P · Mallobaude</span><span>I · Nagash</span><span>II · Glottkin</span><span>III · Khaine</span><span>IV · Thanquol</span><span>V · Archaon</span>
           </div>
-          <p class="graph-instruction">Drag to move · Scroll to zoom · Select a node for its record</p>
+          <p class="graph-instruction">Arrows point forward · Select or hover to label routes · Scroll to zoom</p>
         </div>
 
         <aside id="graph-details" class="graph-details" aria-live="polite">
           <div class="details-empty">
             <p class="eyebrow">Select a node</p>
             <h2>The record opens here.</h2>
-            <p>Choose any point in the graph—or search by title, place, or character—to see its canonical summary, consequences, battle support, and sources.</p>
+            <p>Choose any point in the graph—or search by title, place, or character—to see what leads into it, what follows it, and the complete supporting record.</p>
             <div class="details-principle">
               <span>Visual grammar</span>
-              <p>Color answers <em>what can be played?</em> The outer outline answers <em>where did this come from?</em></p>
+              <p>Arrows point forward in the story. Color answers <em>what can be played?</em> The outer outline answers <em>where did this come from?</em></p>
             </div>
           </div>
         </aside>
@@ -144,6 +145,6 @@
     </footer>
   </main>
 
-  <script type="module" src="graph.bundle.js?v=8"></script>
+  <script type="module" src="graph.bundle.js?v=9"></script>
 </body>
 </html>

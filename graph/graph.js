@@ -2,11 +2,11 @@ import Graph from "graphology";
 import Sigma from "sigma";
 import { createNodeBorderProgram } from "@sigma/node-border";
 import { NodeSquareProgram } from "@sigma/node-square";
-import { EdgeCurvedArrowProgram } from "@sigma/edge-curve";
+import { createEdgeCurveProgram } from "@sigma/edge-curve";
 import {
+  createEdgeArrowProgram,
   drawDiscNodeHover,
   drawDiscNodeLabel,
-  EdgeArrowProgram,
 } from "sigma/rendering";
 
 const BOOKS = [
@@ -89,6 +89,19 @@ const KIND_LABELS = {
   ending: "Official alternate",
 };
 
+const ARROW_HEAD = {
+  lengthToThicknessRatio: 5,
+  widenessToThicknessRatio: 3.4,
+};
+
+const StoryArrowProgram = createEdgeArrowProgram(ARROW_HEAD);
+const StoryCurvedArrowProgram = createEdgeCurveProgram({
+  arrowHead: {
+    extremity: "target",
+    ...ARROW_HEAD,
+  },
+});
+
 const CanonNodeProgram = createNodeBorderProgram({
   drawHover: drawDiscNodeHover,
   drawLabel: drawDiscNodeLabel,
@@ -118,6 +131,7 @@ const state = {
   activeKinds: new Set(["event", "battle", "playable", "ending"]),
   selectedNode: null,
   hoveredNode: null,
+  hoveredEdge: null,
   selectedNeighbors: new Set(),
 };
 
@@ -186,7 +200,8 @@ async function init() {
         graph.addDirectedEdgeWithKey(`sequence:${previous}:${node.id}`, previous, node.id, {
           type: "arrow",
           color: COLORS.edge,
-          size: 0.7,
+          size: 1.05,
+          label: "Then",
           relation: "sequence",
         });
       }
@@ -197,7 +212,8 @@ async function init() {
         type: "curved",
         curvature: 0.12,
         color: "#806b3f",
-        size: 1.25,
+        size: 1.4,
+        label: `Continue to ${book.title}`,
         relation: "volume",
       });
     }
@@ -508,8 +524,8 @@ function buildRenderer(graph) {
       square: NodeSquareProgram,
     },
     edgeProgramClasses: {
-      arrow: EdgeArrowProgram,
-      curved: EdgeCurvedArrowProgram,
+      arrow: StoryArrowProgram,
+      curved: StoryCurvedArrowProgram,
     },
     labelColor: { color: "#e6ddca" },
     labelFont: "Georgia, serif",
@@ -517,6 +533,13 @@ function buildRenderer(graph) {
     labelDensity: 0.08,
     labelGridCellSize: 110,
     labelRenderedSizeThreshold: 14,
+    renderEdgeLabels: true,
+    edgeLabelColor: { color: "#ded2bc" },
+    edgeLabelFont: "Georgia, serif",
+    edgeLabelSize: 11,
+    edgeLabelWeight: "normal",
+    minEdgeThickness: 0.8,
+    enableEdgeEvents: true,
     zIndex: true,
     minCameraRatio: 0.04,
     maxCameraRatio: 2.5,
@@ -533,6 +556,16 @@ function buildRenderer(graph) {
 
   renderer.on("leaveNode", () => {
     state.hoveredNode = null;
+    renderer.refresh();
+  });
+
+  renderer.on("enterEdge", ({ edge }) => {
+    state.hoveredEdge = edge;
+    renderer.refresh();
+  });
+
+  renderer.on("leaveEdge", () => {
+    state.hoveredEdge = null;
     renderer.refresh();
   });
 
@@ -573,12 +606,30 @@ function reduceEdge(edge, data) {
     return next;
   }
 
+  const selectedConnection = state.selectedNode && (source === state.selectedNode || target === state.selectedNode);
+  const hoveredConnection = state.hoveredNode && (source === state.hoveredNode || target === state.hoveredNode);
+  const hovered = state.hoveredEdge === edge;
+
   if (state.selectedNode) {
-    const connected = source === state.selectedNode || target === state.selectedNode;
+    const connected = selectedConnection;
     next.color = connected ? COLORS.edgeActive : "#25231f";
-    next.size = connected ? Math.max(1.4, data.size || 1) : 0.35;
+    next.size = connected ? Math.max(1.8, data.size || 1) : 0.35;
     next.zIndex = connected ? 5 : 0;
   }
+
+  if (!state.selectedNode && hoveredConnection) {
+    next.color = COLORS.edgeActive;
+    next.size = Math.max(1.55, data.size || 1);
+    next.zIndex = 4;
+  }
+
+  if (hovered) {
+    next.color = "#f0e6d0";
+    next.size = Math.max(2.2, data.size || 1);
+    next.zIndex = 7;
+  }
+
+  next.forceLabel = Boolean(selectedConnection || hoveredConnection || hovered);
   return next;
 }
 
@@ -680,6 +731,7 @@ function selectNode(nodeId, moveCamera = false) {
 
 function clearSelection() {
   state.selectedNode = null;
+  state.hoveredEdge = null;
   state.selectedNeighbors = new Set();
   renderEmptyDetails();
   state.renderer.refresh();
@@ -701,6 +753,7 @@ function renderDetails(node) {
   `).join("");
   const sourcesMarkup = (node.sources || []).map((source) => `<li>${escapeHtml(source)}</li>`).join("");
   const linkLabel = node.provenance === "prelude" ? "Open this stage on the Mallobaude site →" : "Open the complete research entry →";
+  const connectionMarkup = renderConnections(node.id);
 
   details.innerHTML = `
     <div class="details-content">
@@ -713,11 +766,74 @@ function renderDetails(node) {
       <h2>${escapeHtml(node.title)}</h2>
       <p class="details-summary">${escapeHtml(node.summary)}</p>
       ${node.route ? `<div class="details-section"><h3>Campaign route</h3><p>${escapeHtml(node.route)}</p></div>` : ""}
+      ${connectionMarkup}
       ${node.consequence ? `<div class="details-section"><h3>State change</h3><p>${escapeHtml(node.consequence)}</p></div>` : ""}
       ${battleMarkup ? `<div class="details-section"><h3>Recorded conflict support</h3>${battleMarkup}</div>` : ""}
       ${sourcesMarkup ? `<div class="details-section"><h3>Sources</h3><ul class="details-sources">${sourcesMarkup}</ul></div>` : ""}
       <a class="details-link" href="${escapeAttribute(node.url)}"${node.provenance === "prelude" ? ' target="_blank" rel="noopener"' : ""}>${linkLabel}</a>
     </div>
+  `;
+
+  details.querySelectorAll("[data-connection-node]").forEach((button) => {
+    button.addEventListener("click", () => selectNode(button.dataset.connectionNode, true));
+  });
+}
+
+function renderConnections(nodeId) {
+  const outgoing = state.graph.outEdges(nodeId).map((edge) => connectionRecord(edge, "outgoing"));
+  const incoming = state.graph.inEdges(nodeId)
+    .filter((edge) => state.graph.source(edge) !== nodeId)
+    .map((edge) => connectionRecord(edge, "incoming"));
+
+  if (!outgoing.length && !incoming.length) return "";
+
+  const outgoingMarkup = outgoing.map(renderConnection).join("");
+  const incomingMarkup = incoming.map(renderConnection).join("");
+  return `
+    <div class="details-section details-connections">
+      <h3>Connections</h3>
+      ${incomingMarkup ? `<p class="connection-group-label">Arrives from</p>${incomingMarkup}` : ""}
+      ${outgoingMarkup ? `<p class="connection-group-label">Leads to</p>${outgoingMarkup}` : ""}
+    </div>
+  `;
+}
+
+function connectionRecord(edge, direction) {
+  const data = state.graph.getEdgeAttributes(edge);
+  const source = state.graph.source(edge);
+  const target = state.graph.target(edge);
+  const selfLoop = source === target;
+  const neighborId = direction === "outgoing" ? target : source;
+  return {
+    direction,
+    label: connectionDetailLabel(data, direction, selfLoop),
+    neighborId,
+    neighbor: state.nodes.get(neighborId),
+    selfLoop,
+  };
+}
+
+function connectionDetailLabel(data, direction, selfLoop) {
+  if (selfLoop) return `${data.label || "Repeat"} · loops back here`;
+  if (data.relation === "sequence") {
+    return direction === "outgoing" ? "Next in the published chronology" : "Previous in the published chronology";
+  }
+  if (data.relation === "volume" && direction === "incoming") return "Previous End Times volume";
+  return data.label || (direction === "outgoing" ? "Then" : "Previously");
+}
+
+function renderConnection(connection) {
+  const arrow = connection.direction === "outgoing" ? "→" : "←";
+  const nodeTitle = connection.selfLoop ? "This event may repeat" : connection.neighbor?.title || connection.neighborId;
+  const tag = connection.selfLoop ? "div" : "button";
+  const attributes = connection.selfLoop
+    ? 'class="connection-link connection-loop"'
+    : `class="connection-link" type="button" data-connection-node="${escapeAttribute(connection.neighborId)}"`;
+  return `
+    <${tag} ${attributes}>
+      <span class="connection-arrow" aria-hidden="true">${arrow}</span>
+      <span><strong>${escapeHtml(connection.label)}</strong><small>${escapeHtml(nodeTitle)}</small></span>
+    </${tag}>
   `;
 }
 
@@ -726,8 +842,8 @@ function renderEmptyDetails() {
     <div class="details-empty">
       <p class="eyebrow">Select a node</p>
       <h2>The record opens here.</h2>
-      <p>Choose any point in the graph—or search by title, place, or character—to see its canonical summary, consequences, battle support, and sources.</p>
-      <div class="details-principle"><span>Visual grammar</span><p>Color answers <em>what can be played?</em> The outer outline answers <em>where did this come from?</em></p></div>
+      <p>Choose any point in the graph—or search by title, place, or character—to see what leads into it, what follows it, and the complete supporting record.</p>
+      <div class="details-principle"><span>Visual grammar</span><p>Arrows point forward in the story. Color answers <em>what can be played?</em> The outer outline answers <em>where did this come from?</em></p></div>
     </div>
   `;
 }
