@@ -20,6 +20,8 @@ Research precedes campaign invention. The first pass is building:
 
 All five narrative volumes are now mapped. The public research pages contain 192 chronology entries, 102 battle or decisive-confrontation records, and cross-references for all 50 official narrative scenario frameworks across the five rules books.
 
+The first interactive [story graph](graph/) now turns that research into an explorable canonical spine. It also includes the branching stages of *The Revolt of Mallobaude* as an external prelude, linking each of those nodes back to the standalone campaign site rather than reproducing it here.
+
 The next phase is review across volume boundaries: identifying dependencies, points of convergence, and the canonical state that each potential campaign branch would inherit. Alternate histories should still be designed only after that shared spine is checked.
 
 The official rules offer a useful starting precedent: Glottkin can expand Marienburg into three linked engagements, while Archaon's *Halting the Apocalypse* campaign carries five simultaneous Middenheim results into the Battle of Ulric's Bones and then The End of All Things. This project will extend that result-carrying structure across the full story.
@@ -36,10 +38,13 @@ It must not contain scans, page images, full transcriptions, or other distributa
 - [`research/sources.md`](research/sources.md) lists the source editions currently available.
 - [`research/schema.md`](research/schema.md) defines chronology and battle records.
 - Publishable research pages live beneath [`research/`](research/).
+- [`graph/README.md`](graph/README.md) records the graph’s visual grammar and data rules.
 
 ## Publishing
 
-The site is plain HTML and CSS. A GitHub Actions workflow publishes the repository to GitHub Pages whenever `main` is updated.
+The site is static HTML and CSS. The graph uses Sigma.js and Graphology, bundled locally so the published page does not depend on a third-party script host. After changing [`graph/graph.js`](graph/graph.js), run `npm install` once and `npm run build:graph` to refresh the committed browser bundle.
+
+A GitHub Actions workflow publishes the repository to GitHub Pages whenever `main` is updated.
 
 ## Related prelude
 

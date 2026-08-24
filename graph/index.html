@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive story graph connecting The Revolt of Mallobaude prelude to 192 sourced End Times events, playable scenarios, and narrative-only battles.">
+  <meta property="og:title" content="Canonical Story Graph — The End of Times">
+  <meta property="og:description" content="Follow the official End Times chronology, its playable scenarios, narrative battles, and published alternate ending in one interactive map.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jeremyglebe.com/site.whfb8.end-of-times/graph/">
+  <meta property="og:image" content="https://jeremyglebe.com/site.whfb8.end-of-times/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Canonical Story Graph — The End of Times">
+  <meta name="twitter:description" content="Follow the official End Times chronology, its playable scenarios, and its narrative-only battles in one interactive map.">
+  <meta name="twitter:image" content="https://jeremyglebe.com/site.whfb8.end-of-times/assets/og.png">
+  <title>Canonical Story Graph | The End of Times</title>
+  <link rel="stylesheet" href="../styles/site.css">
+  <link rel="stylesheet" href="../styles/graph.css">
+</head>
+<body class="graph-body">
+  <main class="graph-page">
+    <nav class="research-nav" aria-label="Story graph navigation">
+      <a class="wordmark" href="../index.html">
+        <span class="wordmark-mark">E·T</span>
+        <span>The End of Times</span>
+      </a>
+      <div class="research-links">
+        <a href="../index.html">Project home</a>
+        <a href="../research/nagash/">Research</a>
+      </div>
+    </nav>
+
+    <header class="graph-hero">
+      <div>
+        <p class="eyebrow">Phase 01 · Published sequence</p>
+        <h1>Canonical<br><span>story graph</span></h1>
+      </div>
+      <div class="graph-hero-copy">
+        <p>The Bretonnian Civil War and five End Times volumes become one explorable chain. Playable scenarios burn brightest; battles without official rules remain visible; the double outline marks events found in the published narrative.</p>
+        <p class="graph-status">The blue-ringed prelude nodes belong to the standalone <em>Revolt of Mallobaude</em> campaign and link there rather than duplicating it. The End Times layer follows book order and contains no campaign-authored decisions yet.</p>
+      </div>
+    </header>
+
+    <section class="graph-shell" aria-labelledby="graph-title">
+      <div class="graph-toolbar">
+        <div>
+          <p class="eyebrow">Interactive research map</p>
+          <h2 id="graph-title">From Mallobaude to the world’s end</h2>
+        </div>
+        <div class="graph-totals" aria-live="polite">
+          <span><strong data-total="events">—</strong> mapped nodes</span>
+          <span><strong data-total="battles">—</strong> battle moments</span>
+          <span><strong data-total="playable">—</strong> playable moments</span>
+        </div>
+      </div>
+
+      <div class="graph-workspace">
+        <aside class="graph-controls" aria-label="Graph controls">
+          <div class="control-block search-control">
+            <label for="graph-search">Find an event</label>
+            <div class="search-field">
+              <input id="graph-search" type="search" autocomplete="off" placeholder="Battle, place, character…">
+              <button id="clear-search" type="button" aria-label="Clear search">×</button>
+            </div>
+            <div id="search-results" class="search-results" aria-live="polite"></div>
+          </div>
+
+          <fieldset class="control-block">
+            <legend>Volumes</legend>
+            <div class="filter-list volume-filters">
+              <label><input type="checkbox" name="volume" value="prelude" checked><span><b>P</b> Mallobaude</span></label>
+              <label><input type="checkbox" name="volume" value="nagash" checked><span><b>I</b> Nagash</span></label>
+              <label><input type="checkbox" name="volume" value="glottkin" checked><span><b>II</b> Glottkin</span></label>
+              <label><input type="checkbox" name="volume" value="khaine" checked><span><b>III</b> Khaine</span></label>
+              <label><input type="checkbox" name="volume" value="thanquol" checked><span><b>IV</b> Thanquol</span></label>
+              <label><input type="checkbox" name="volume" value="archaon" checked><span><b>V</b> Archaon</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="control-block">
+            <legend>Node function</legend>
+            <div class="filter-list kind-filters">
+              <label><input type="checkbox" name="kind" value="playable" checked><span><i class="legend-node playable" aria-hidden="true"></i>Playable battle</span></label>
+              <label><input type="checkbox" name="kind" value="battle" checked><span><i class="legend-node battle" aria-hidden="true"></i>Narrative battle</span></label>
+              <label><input type="checkbox" name="kind" value="event" checked><span><i class="legend-node event" aria-hidden="true"></i>Story event</span></label>
+              <label><input type="checkbox" name="kind" value="ending" checked><span><i class="legend-node ending" aria-hidden="true"></i>Endings / official alternate</span></label>
+            </div>
+          </fieldset>
+
+          <div class="control-block graph-legend">
+            <p class="control-label">Provenance</p>
+            <div class="legend-row"><i class="canon-ring" aria-hidden="true"></i><span><strong>Double outline</strong> Published canon</span></div>
+            <div class="legend-row"><i class="prelude-ring" aria-hidden="true"></i><span><strong>Blue outline</strong> Standalone fan-book prelude</span></div>
+            <div class="legend-row"><i class="alternate-square" aria-hidden="true"></i><span><strong>Square</strong> Official, noncanonical result</span></div>
+            <div class="legend-row future"><i class="decision-diamond" aria-hidden="true"></i><span><strong>Diamond</strong> Future player decision</span></div>
+          </div>
+
+          <button class="graph-reset" id="reset-graph" type="button">Reset view and filters</button>
+        </aside>
+
+        <div class="graph-canvas-panel">
+          <div id="graph-loading" class="graph-loading" role="status">
+            <span aria-hidden="true"></span>
+            <p>Assembling the five volumes…</p>
+          </div>
+          <div id="story-graph" class="story-graph" tabindex="0" role="img" aria-label="Interactive directed graph of the official End Times story. Use the search and filters to explore events."></div>
+          <div class="graph-book-key" aria-hidden="true">
+            <span>P · Mallobaude</span><span>I · Nagash</span><span>II · Glottkin</span><span>III · Khaine</span><span>IV · Thanquol</span><span>V · Archaon</span>
+          </div>
+          <p class="graph-instruction">Drag to move · Scroll to zoom · Select a node for its record</p>
+        </div>
+
+        <aside id="graph-details" class="graph-details" aria-live="polite">
+          <div class="details-empty">
+            <p class="eyebrow">Select a node</p>
+            <h2>The record opens here.</h2>
+            <p>Choose any point in the graph—or search by title, place, or character—to see its canonical summary, consequences, battle support, and sources.</p>
+            <div class="details-principle">
+              <span>Visual grammar</span>
+              <p>Color answers <em>what can be played?</em> The outer outline answers <em>where did this come from?</em></p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <noscript><p class="graph-error">This interactive graph requires JavaScript. The complete source chronology remains available in the five research pages.</p></noscript>
+    </section>
+
+    <section class="graph-method">
+      <p class="eyebrow">How to read this draft</p>
+      <div>
+        <h2>The source map comes before the alternate history.</h2>
+        <div class="graph-method-copy">
+          <p>The blue-ringed prelude reproduces only the standalone campaign’s stages, branches, interludes, and conclusions; selecting one links to its full treatment on the Mallobaude site. Every double-ringed circle is derived from the completed End Times research chronology.</p>
+          <p>A battle classification is attached only when its source pages overlap a recorded conflict in the same chapter. Gold does not mean “important”; it means a playable rules framework exists.</p>
+          <p>The single square branch is different: <em>Halting the Apocalypse</em> explicitly permits an Incarnate victory to avert the ending. It is official but not the narrative followed by Book I, so it has no canonical double outline.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>An unofficial fan project for Warhammer Fantasy Battles 8th Edition.</p>
+      <p>Canonical graph · Campaign decisions to follow</p>
+    </footer>
+  </main>
+
+  <script type="module" src="graph.bundle.js?v=8"></script>
+</body>
+</html>
