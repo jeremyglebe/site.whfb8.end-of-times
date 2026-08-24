@@ -18,7 +18,11 @@ Research precedes campaign invention. The first pass is building:
 - a distinction between canonical outcomes and possible campaign branches; and
 - a record of official scenario support in each rules volume.
 
-Nagash and Glottkin are now mapped as complete volumes. The public research pages contain 84 chronology entries, 45 battle records, and cross-references for all 25 official scenario frameworks across the first two rules books. Khaine is next.
+All five narrative volumes are now mapped. The public research pages contain 192 chronology entries, 102 battle or decisive-confrontation records, and cross-references for all 50 official narrative scenario frameworks across the five rules books.
+
+The next phase is review across volume boundaries: identifying dependencies, points of convergence, and the canonical state that each potential campaign branch would inherit. Alternate histories should still be designed only after that shared spine is checked.
+
+The official rules offer a useful starting precedent: Glottkin can expand Marienburg into three linked engagements, while Archaon's *Halting the Apocalypse* campaign carries five simultaneous Middenheim results into the Battle of Ulric's Bones and then The End of All Things. This project will extend that result-carrying structure across the full story.
 
 ## Public and private material
 

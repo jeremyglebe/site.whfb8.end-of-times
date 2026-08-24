@@ -25,9 +25,17 @@ The 8.5 End Times compilation may later assist mechanical conversion. It is not 
 
 ## Current state
 
-The complete Nagash volume is mapped: its prologue and five narrative chapters, 48 chronology entries, 29 battle records, and all 19 official Book II narrative scenarios.
+The first canonical pass is complete across all five volumes:
 
-The complete Glottkin volume is also mapped: its prologue and four narrative chapters, 36 chronology entries, 16 battle records, and all six official Book II scenario frameworks. The Battle of Marienburg framework includes an optional three-battle mini-campaign. Khaine is next.
+- **Nagash:** 48 chronology entries, 29 battle records, and 19 official scenarios.
+- **Glottkin:** 36 chronology entries, 16 battle records, and 6 official scenario frameworks.
+- **Khaine:** 31 chronology entries, 18 battle records, and 7 official scenarios.
+- **Thanquol:** 37 chronology entries, 21 battle records, and 6 official scenario frameworks.
+- **Archaon:** 40 chronology entries, 18 battle records, 12 official scenarios, and the linked <em>Halting the Apocalypse</em> finale campaign.
+
+Together, the public maps contain 192 chronology entries, 102 battle or decisive-confrontation records, and cross-references for all 50 official narrative scenario frameworks. Review and campaign dependency design can now use the complete canonical spine rather than extrapolating from an unfinished volume set.
+
+The rules books contain two especially relevant pieces of precedent: Glottkin's optional three-engagement Marienburg sequence and Archaon's <em>Halting the Apocalypse</em>. The latter links five simultaneous Middenheim battles to the Battle of Ulric's Bones and then to The End of All Things, allowing a successful Incarnate Host to avert the apocalypse. The planned project broadens that result-carrying structure to the whole saga rather than replacing it.
 
 ## Copyright boundary
 

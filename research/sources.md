@@ -10,12 +10,12 @@ The following official sources are present in the private searchable archive. PD
 | 2 | Glottkin — Book I: The Narrative | Narrative | 131 | Complete canonical map; narrative portion through PDF p. 129 |
 | 2a | Glottkin — Book II: The Rules | Rules | 66 | All 6 narrative scenario frameworks cross-referenced |
 | 2b | Glottkin — Official Update v1.0 | Update | 1 | Both errata applied to scenario notes |
-| 3 | Khaine — Book I: The Narrative | Narrative | 147 | Indexed |
-| 3a | Khaine — Book II: The Rules | Rules | 58 | Indexed |
-| 4 | Thanquol — Book I: The Narrative | Narrative | 235 | Indexed |
-| 4a | Thanquol — Book II: The Rules | Rules | 68 | Indexed |
-| 5 | Archaon — Book I: The Narrative | Narrative | 259 | Indexed |
-| 5a | Archaon — Book II: The Rules | Rules | 82 | Indexed |
+| 3 | Khaine — Book I: The Narrative | Narrative | 147 | Complete canonical map |
+| 3a | Khaine — Book II: The Rules | Rules | 58 | All 7 narrative scenarios cross-referenced |
+| 4 | Thanquol — Book I: The Narrative | Narrative | 235 | Complete canonical map |
+| 4a | Thanquol — Book II: The Rules | Rules | 68 | All 6 narrative scenario frameworks cross-referenced |
+| 5 | Archaon — Book I: The Narrative | Narrative | 259 | Complete canonical map |
+| 5a | Archaon — Book II: The Rules | Rules | 82 | All 12 narrative scenarios and the linked *Halting the Apocalypse* campaign cross-referenced |
 | Ref. | Battle Magic — End Times Spells | Spell deck | 48 | Indexed |
 
 The fan-made or adapted `Nagash Digital Edition (2014).pdf` is excluded and must not be used.
