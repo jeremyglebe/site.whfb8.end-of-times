@@ -22,6 +22,10 @@ All five narrative volumes are now mapped. The public research pages contain 192
 
 The first interactive [story graph](graph/) now turns that research into an explorable canonical spine. It also includes the branching stages of *The Revolt of Mallobaude* as an external prelude, linking each of those nodes back to the standalone campaign site rather than reproducing it here.
 
+The [full story summary](summary/) condenses that spine into one chronological lore primer. Its lightweight glossary gives every marked occurrence of a person, place, deity, or essential concept the same expandable explanation, without reproducing wiki-length background.
+
+As the campaign develops, every battle designated as playable should receive at least a concise mention in the story summary. Narrative-only side battles may remain omitted when they do not change the wider sequence.
+
 The next phase is review across volume boundaries: identifying dependencies, points of convergence, and the canonical state that each potential campaign branch would inherit. Alternate histories should still be designed only after that shared spine is checked.
 
 The official rules offer a useful starting precedent: Glottkin can expand Marienburg into three linked engagements, while Archaon's *Halting the Apocalypse* campaign carries five simultaneous Middenheim results into the Battle of Ulric's Bones and then The End of All Things. This project will extend that result-carrying structure across the full story.
