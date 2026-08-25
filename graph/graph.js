@@ -1,6 +1,5 @@
 import Graph from "graphology";
 import Sigma from "sigma";
-import { Graph as DagreGraph, layout as layoutDirectedGraph } from "@dagrejs/dagre";
 import { createNodeBorderProgram } from "@sigma/node-border";
 import { NodeSquareProgram } from "@sigma/node-square";
 import { createEdgeCurveProgram } from "@sigma/edge-curve";
@@ -19,60 +18,60 @@ const BOOKS = [
 ];
 
 const MALLOBAUDE_BASE = "https://jeremyglebe.com/site.whfb8.mallobaude-english-edition/guide.html";
-const POSITION_STORAGE_KEY = "end-times-story-graph-positions:v2";
+const POSITION_STORAGE_KEY = "end-times-story-graph-positions:v3";
 
 const PRELUDE_NODES = [
-  { id: "MAL-S01", title: "1. The Year of Woe", x: -65, y: 45, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-1`, route: "The optional Daemonic prelude leads into the revolt." },
-  { id: "MAL-S02", title: "2. The Revolt", x: -65, y: 32, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-2`, route: "The struggle can repeat across Dukedoms until Aquitaine is selected." },
-  { id: "MAL-REPEAT-S02", title: "Repeat The Revolt", label: "↻", x: -78, y: 26, kind: "route", routeForKind: "playable", url: `${MALLOBAUDE_BASE}#stage-2`, summary: "The campaign may return to The Revolt in another Dukedom." },
-  { id: "MAL-S03", title: "3. The Battle of Châlons", x: -65, y: 19, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-3` },
-  { id: "MAL-S04", title: "4. The Betrayal", x: -65, y: 6, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-4` },
-  { id: "MAL-S05", title: "5. The Conquest", x: -65, y: -7, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-5`, route: "The struggle can repeat until Quenelles is selected. The Revelation may occur from this point onward." },
-  { id: "MAL-REPEAT-S05", title: "Repeat The Conquest", label: "↻", x: -78, y: -13, kind: "route", routeForKind: "playable", url: `${MALLOBAUDE_BASE}#stage-5`, summary: "The campaign may return to The Conquest in another Dukedom." },
-  { id: "MAL-REVELATION", title: "The Revelation", x: -48, y: -7, kind: "event", url: `${MALLOBAUDE_BASE}#revelation`, route: "Mallobaude's true nature changes the armies and unlocks two campaign interludes." },
-  { id: "MAL-RED-DUKE", title: "The Red Duke", x: -34, y: 5, kind: "playable", url: `${MALLOBAUDE_BASE}#red-duke`, route: "An optional interlude; play returns to the interrupted campaign stage." },
-  { id: "MAL-ASRAI", title: "The Asrai", x: -34, y: -19, kind: "event", url: `${MALLOBAUDE_BASE}#asrai`, route: "The alliance changes, then play returns to the interrupted campaign stage." },
-  { id: "MAL-S06", title: "6. The Battle of Quenelles", x: -65, y: -22, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-6`, route: "Mallobaude's victory opens the Road to Couronne; Louen's victory begins the Serpent's Flight." },
-  { id: "MAL-S07", title: "7. The Road to Couronne", x: -40, y: -38, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-7`, route: "The route can repeat, detour through La Maisontaal, or advance to Couronne." },
-  { id: "MAL-REPEAT-S07", title: "Repeat The Road to Couronne", label: "↻", x: -50, y: -48, kind: "route", routeForKind: "playable", url: `${MALLOBAUDE_BASE}#stage-7`, summary: "The campaign may return to the Road to Couronne through another Dukedom." },
-  { id: "MAL-S08", title: "8. The Twelfth Battle of La Maisontaal", x: -18, y: -27, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-8`, route: "A Rebel victory opens the duel for Alakanash; a Loyalist victory returns to the road." },
-  { id: "MAL-S09", title: "9. The Duel for Alakanash", x: -18, y: -9, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-9`, route: "After the duel, the campaign returns to the Road to Couronne." },
-  { id: "MAL-S10", title: "10. The Battle of Couronne", x: -40, y: 18, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-10`, route: "Its result selects the Coronation of Gilles or the Vampire King conclusion." },
-  { id: "MAL-S11", title: "11. The Serpent's Flight", x: -80, y: -38, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-11`, route: "The pursuit can repeat until Mousillon is selected." },
-  { id: "MAL-REPEAT-S11", title: "Continue The Serpent's Flight", label: "↻", x: -92, y: -46, kind: "route", routeForKind: "playable", url: `${MALLOBAUDE_BASE}#stage-11`, summary: "The pursuit may continue before Mousillon is selected." },
-  { id: "MAL-S12", title: "12. The Siege of Mousillon", x: -80, y: -53, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-12`, route: "Its result selects one of the campaign's three written conclusions." },
-  { id: "MAL-END-01", title: "The Coronation of Gilles", x: -18, y: 35, kind: "ending", url: `${MALLOBAUDE_BASE}#conclusion-1`, route: "The published canonical conclusion joins the opening record in Nagash." },
-  { id: "MAL-END-02", title: "The Triumph of Louen", x: -62, y: -64, kind: "ending", url: `${MALLOBAUDE_BASE}#conclusion-2` },
-  { id: "MAL-END-03", title: "The Vampire King", x: -4, y: 18, kind: "ending", url: `${MALLOBAUDE_BASE}#conclusion-3` },
+  { id: "MAL-S01", title: "1. The Year of Woe", x: -210, y: 6, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-1`, route: "The optional Daemonic prelude leads into the revolt." },
+  { id: "MAL-S02", title: "2. The Revolt", x: -191, y: 6, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-2`, route: "The struggle can repeat across Dukedoms until Aquitaine is selected." },
+  { id: "MAL-REPEAT-S02", title: "Repeat The Revolt", label: "↻", x: -191, y: 24.5, kind: "route", routeForKind: "playable", url: `${MALLOBAUDE_BASE}#stage-2`, summary: "The campaign may return to The Revolt in another Dukedom." },
+  { id: "MAL-S03", title: "3. The Battle of Châlons", x: -174, y: 6, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-3` },
+  { id: "MAL-S04", title: "4. The Betrayal", x: -157, y: 6, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-4` },
+  { id: "MAL-S05", title: "5. The Conquest", x: -140, y: 6, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-5`, route: "The struggle can repeat until Quenelles is selected. The Revelation may occur from this point onward." },
+  { id: "MAL-REPEAT-S05", title: "Repeat The Conquest", label: "↻", x: -140, y: 24.5, kind: "route", routeForKind: "playable", url: `${MALLOBAUDE_BASE}#stage-5`, summary: "The campaign may return to The Conquest in another Dukedom." },
+  { id: "MAL-REVELATION", title: "The Revelation", x: -143, y: -17.5, kind: "event", url: `${MALLOBAUDE_BASE}#revelation`, route: "Mallobaude's true nature changes the armies and unlocks two campaign interludes." },
+  { id: "MAL-RED-DUKE", title: "The Red Duke", x: -143, y: -42, kind: "playable", url: `${MALLOBAUDE_BASE}#red-duke`, route: "An optional interlude; play returns to the interrupted campaign stage." },
+  { id: "MAL-ASRAI", title: "The Asrai", x: -163, y: -17.5, kind: "event", url: `${MALLOBAUDE_BASE}#asrai`, route: "The alliance changes, then play returns to the interrupted campaign stage." },
+  { id: "MAL-S06", title: "6. The Battle of Quenelles", x: -122, y: 6, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-6`, route: "Mallobaude's victory opens the Road to Couronne; Louen's victory begins the Serpent's Flight." },
+  { id: "MAL-S07", title: "7. The Road to Couronne", x: -104, y: 18, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-7`, route: "The route can repeat, detour through La Maisontaal, or advance to Couronne." },
+  { id: "MAL-REPEAT-S07", title: "Repeat The Road to Couronne", label: "↻", x: -99, y: 8.5, kind: "route", routeForKind: "playable", url: `${MALLOBAUDE_BASE}#stage-7`, summary: "The campaign may return to the Road to Couronne through another Dukedom." },
+  { id: "MAL-S08", title: "8. The Twelfth Battle of La Maisontaal", x: -117, y: 24.5, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-8`, route: "A Rebel victory opens the duel for Alakanash; a Loyalist victory returns to the road." },
+  { id: "MAL-S09", title: "9. The Duel for Alakanash", x: -102, y: 31, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-9`, route: "After the duel, the campaign returns to the Road to Couronne." },
+  { id: "MAL-S10", title: "10. The Battle of Couronne", x: -85, y: 29, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-10`, route: "Its result selects the Coronation of Gilles or the Vampire King conclusion." },
+  { id: "MAL-S11", title: "11. The Serpent's Flight", x: -104, y: -9.5, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-11`, route: "The pursuit can repeat until Mousillon is selected." },
+  { id: "MAL-REPEAT-S11", title: "Continue The Serpent's Flight", label: "↻", x: -119, y: -9.5, kind: "route", routeForKind: "playable", url: `${MALLOBAUDE_BASE}#stage-11`, summary: "The pursuit may continue before Mousillon is selected." },
+  { id: "MAL-S12", title: "12. The Siege of Mousillon", x: -75, y: -9.5, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-12`, route: "Its result selects one of the campaign's three written conclusions." },
+  { id: "MAL-END-01", title: "The Coronation of Gilles", x: -32, y: 46, kind: "ending", url: `${MALLOBAUDE_BASE}#conclusion-1`, route: "The published canonical conclusion joins the opening record in Nagash." },
+  { id: "MAL-END-02", title: "The Triumph of Louen", x: -32, y: -37, kind: "ending", url: `${MALLOBAUDE_BASE}#conclusion-2` },
+  { id: "MAL-END-03", title: "The Vampire King", x: -32, y: 13.5, kind: "ending", url: `${MALLOBAUDE_BASE}#conclusion-3` },
 ];
 
 const PRELUDE_EDGES = [
   { source: "MAL-S01", target: "MAL-S02", label: "Continue" },
   { source: "MAL-S02", target: "MAL-REPEAT-S02", label: "Another Dukedom", curvature: 0.24 },
-  { source: "MAL-REPEAT-S02", target: "MAL-S02", label: "Try again", curvature: 0.24, layout: false },
+  { source: "MAL-REPEAT-S02", target: "MAL-S02", label: "Try again", curvature: 0.24 },
   { source: "MAL-S02", target: "MAL-S03", label: "Aquitaine selected" },
   { source: "MAL-S03", target: "MAL-S04", label: "Continue" },
   { source: "MAL-S04", target: "MAL-S05", label: "Continue" },
   { source: "MAL-S05", target: "MAL-REPEAT-S05", label: "Another Dukedom", curvature: 0.24 },
-  { source: "MAL-REPEAT-S05", target: "MAL-S05", label: "Try again", curvature: 0.24, layout: false },
+  { source: "MAL-REPEAT-S05", target: "MAL-S05", label: "Try again", curvature: 0.24 },
   { source: "MAL-S05", target: "MAL-REVELATION", label: "Reveal Mallobaude" },
-  { source: "MAL-REVELATION", target: "MAL-S05", label: "Return", curvature: 0.2, layout: false },
+  { source: "MAL-REVELATION", target: "MAL-S05", label: "Return", curvature: 0.2 },
   { source: "MAL-REVELATION", target: "MAL-RED-DUKE", label: "Optional interlude" },
-  { source: "MAL-RED-DUKE", target: "MAL-REVELATION", label: "Return", curvature: 0.2, layout: false },
+  { source: "MAL-RED-DUKE", target: "MAL-REVELATION", label: "Return", curvature: 0.2 },
   { source: "MAL-REVELATION", target: "MAL-ASRAI", label: "Alliance changes" },
-  { source: "MAL-ASRAI", target: "MAL-REVELATION", label: "Return", curvature: 0.2, layout: false },
+  { source: "MAL-ASRAI", target: "MAL-REVELATION", label: "Return", curvature: 0.2 },
   { source: "MAL-S05", target: "MAL-S06", label: "Quenelles selected" },
   { source: "MAL-S06", target: "MAL-S07", label: "Mallobaude wins" },
   { source: "MAL-S06", target: "MAL-S11", label: "Louen wins" },
   { source: "MAL-S07", target: "MAL-REPEAT-S07", label: "Another Dukedom", curvature: 0.24 },
-  { source: "MAL-REPEAT-S07", target: "MAL-S07", label: "Try again", curvature: 0.24, layout: false },
+  { source: "MAL-REPEAT-S07", target: "MAL-S07", label: "Try again", curvature: 0.24 },
   { source: "MAL-S07", target: "MAL-S08", label: "La Maisontaal detour" },
   { source: "MAL-S08", target: "MAL-S09", label: "Rebels win" },
-  { source: "MAL-S08", target: "MAL-S07", label: "Loyalists win", curvature: 0.35, layout: false },
-  { source: "MAL-S09", target: "MAL-S07", label: "Return", curvature: -0.08, layout: false },
+  { source: "MAL-S08", target: "MAL-S07", label: "Loyalists win", curvature: 0.35 },
+  { source: "MAL-S09", target: "MAL-S07", label: "Return", curvature: 0.22 },
   { source: "MAL-S07", target: "MAL-S10", label: "Couronne selected" },
   { source: "MAL-S11", target: "MAL-REPEAT-S11", label: "Continue pursuit", curvature: 0.24 },
-  { source: "MAL-REPEAT-S11", target: "MAL-S11", label: "Continue pursuit", curvature: 0.24, layout: false },
+  { source: "MAL-REPEAT-S11", target: "MAL-S11", label: "Continue pursuit", curvature: 0.24 },
   { source: "MAL-S11", target: "MAL-S12", label: "Mousillon selected" },
   { source: "MAL-S10", target: "MAL-END-01", label: "Loyalists win" },
   { source: "MAL-S10", target: "MAL-END-03", label: "Mallobaude wins" },
@@ -165,7 +164,7 @@ async function init() {
   const graph = new Graph({ type: "directed", multi: true, allowSelfLoops: true });
   state.graph = graph;
 
-  addPrelude(graph, layoutPreludeNodes());
+  addPrelude(graph, PRELUDE_NODES);
 
   let previousVolumeLast = null;
   const allEvents = [];
@@ -435,58 +434,6 @@ function volumeGridPosition(book, index) {
     x: book.x + column * 5.5,
     y: 46 - row * 9.5,
   };
-}
-
-function layoutPreludeNodes() {
-  const layoutGraph = new DagreGraph({ directed: true, multigraph: true });
-  layoutGraph.setGraph({
-    rankdir: "TB",
-    ranker: "network-simplex",
-    acyclicer: "greedy",
-    ranksep: 78,
-    nodesep: 92,
-    edgesep: 32,
-    marginx: 0,
-    marginy: 0,
-  });
-  layoutGraph.setDefaultEdgeLabel(() => ({}));
-
-  PRELUDE_NODES.forEach((node) => {
-    layoutGraph.setNode(node.id, {
-      width: Math.min(220, Math.max(92, node.title.length * 7)),
-      height: 46,
-    });
-  });
-
-  PRELUDE_EDGES
-    .filter((edge) => edge.source !== edge.target && edge.layout !== false)
-    .forEach((edge, index) => {
-      layoutGraph.setEdge(edge.source, edge.target, { weight: 2, minlen: 1 }, `route-${index}`);
-    });
-
-  layoutDirectedGraph(layoutGraph);
-
-  const positions = PRELUDE_NODES.map((node) => layoutGraph.node(node.id));
-  const xValues = positions.map((position) => position.x);
-  const yValues = positions.map((position) => position.y);
-  const sourceBounds = {
-    minX: Math.min(...xValues),
-    maxX: Math.max(...xValues),
-    minY: Math.min(...yValues),
-    maxY: Math.max(...yValues),
-  };
-  const targetBounds = { minX: -100, maxX: -18, topY: 52, bottomY: -66 };
-  const sourceWidth = Math.max(1, sourceBounds.maxX - sourceBounds.minX);
-  const sourceHeight = Math.max(1, sourceBounds.maxY - sourceBounds.minY);
-
-  return PRELUDE_NODES.map((node) => {
-    const position = layoutGraph.node(node.id);
-    return {
-      ...node,
-      x: targetBounds.minX + ((position.x - sourceBounds.minX) / sourceWidth) * (targetBounds.maxX - targetBounds.minX),
-      y: targetBounds.topY - ((position.y - sourceBounds.minY) / sourceHeight) * (targetBounds.topY - targetBounds.bottomY),
-    };
-  });
 }
 
 function addPrelude(graph, preludeNodes) {
