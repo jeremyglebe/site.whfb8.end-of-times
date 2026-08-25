@@ -5,11 +5,9 @@
     "build:graph": "esbuild graph/graph.js --bundle --format=esm --minify --outfile=graph/graph.bundle.js && node -e \"const fs=require('fs');const p='graph/graph.bundle.js';fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace(/[ \\t]+$/gm,''));\""
   },
   "dependencies": {
-    "@sigma/edge-curve": "3.1.0",
-    "@sigma/node-border": "3.0.0",
-    "@sigma/node-square": "3.0.0",
+    "@sigma/node-border": "4.0.0-alpha.3",
     "graphology": "0.26.0",
-    "sigma": "3.0.3"
+    "sigma": "4.0.0-beta.5"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

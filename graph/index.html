@@ -15,7 +15,7 @@
   <meta name="twitter:image" content="https://jeremyglebe.com/site.whfb8.end-of-times/assets/og.png">
   <title>Canonical Story Graph | The End of Times</title>
   <link rel="stylesheet" href="../styles/site.css?v=2">
-  <link rel="stylesheet" href="../styles/graph.css?v=2">
+  <link rel="stylesheet" href="../styles/graph.css?v=3">
 </head>
 <body class="graph-body">
   <main class="graph-page">
@@ -87,6 +87,17 @@
             </div>
           </fieldset>
 
+          <fieldset class="control-block sacred-timeline-control">
+            <legend>Route emphasis</legend>
+            <div class="filter-list">
+              <label>
+                <input id="sacred-timeline" type="checkbox" checked>
+                <span><i class="sacred-route-mark" aria-hidden="true"></i>The Sacred Timeline</span>
+              </label>
+            </div>
+            <p>Trace the published story and the canonical path through the Bretonnian prelude in gold.</p>
+          </fieldset>
+
           <div class="control-block graph-legend">
             <p class="control-label">Provenance</p>
             <div class="legend-row direction-row"><i class="direction-arrow" aria-hidden="true"></i><span><strong>Arrow direction</strong> Earlier event → later event</span></div>
@@ -143,6 +154,6 @@
     </footer>
   </main>
 
-  <script type="module" src="graph.bundle.js?v=13"></script>
+  <script type="module" src="graph.bundle.js?v=15"></script>
 </body>
 </html>

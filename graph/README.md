@@ -16,6 +16,7 @@ The graph deliberately keeps independent meanings independent:
 - **Fill color** identifies story events, narrative-only battles, and playable battles.
 - **Shape** distinguishes ordinary moments from endings and, later, decisions.
 - **Outer treatment** identifies provenance: double ivory for published End Times canon, blue for the standalone fan-book prelude, and no canonical ring for an official alternate.
+- **The Sacred Timeline** toggle adds a restrained golden perimeter and route glow to the published End Times sequence and the canonical path through the Mallobaude prelude. It leaves alternate conclusions, detours, and repeat routes visible without giving them the canon emphasis.
 - **Directed edges** point from the earlier or prerequisite moment toward the later event or outcome. Selecting a node highlights its immediate routes; hovering one edge labels it directly.
 - **Every route remains visible** in the overview, including repeat routes, return paths, and links to shared conclusions. Repetition is represented by a labeled routing node and two ordinary directed edges, rather than a special self-loop renderer.
 - **The authored prelude layout minimizes crossings.** Its hand-tuned positions keep the opening stages on one line, separate the two late branches, and align all three conclusions at the same right edge. Reverse and return paths use individually tuned curves.
@@ -27,7 +28,7 @@ Future campaign-authored decision nodes will use diamonds. They should never rec
 
 ## Build
 
-The readable source is `graph.js`; `graph.bundle.js` is the browser-ready Sigma.js bundle committed for GitHub Pages.
+The readable source is `graph.js`; `graph.bundle.js` is the browser-ready Sigma.js 4 bundle committed for GitHub Pages. Node shapes, borders, paths, arrows, labels, dragging, and depth are declared through Sigma 4 primitives and styles. The Sacred Timeline's soft bloom is drawn on a synchronized canvas beneath Sigma's WebGL stage.
 
 ```sh
 npm install

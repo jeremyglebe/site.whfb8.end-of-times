@@ -1,12 +1,14 @@
 import Graph from "graphology";
-import Sigma from "sigma";
-import { createNodeBorderProgram } from "@sigma/node-border";
-import { NodeSquareProgram } from "@sigma/node-square";
-import { createEdgeCurveProgram } from "@sigma/edge-curve";
+import Sigma, { DEPTHLESS_STYLES } from "sigma";
+import { layerBorder } from "@sigma/node-border";
 import {
-  createEdgeArrowProgram,
-  drawDiscNodeHover,
-  drawDiscNodeLabel,
+  extremityArrow,
+  layerPlain,
+  pathCurved,
+  pathLine,
+  pathLoop,
+  sdfCircle,
+  sdfSquare,
 } from "sigma/rendering";
 
 const BOOKS = [
@@ -19,6 +21,20 @@ const BOOKS = [
 
 const MALLOBAUDE_BASE = "https://jeremyglebe.com/site.whfb8.mallobaude-english-edition/guide.html";
 const POSITION_STORAGE_KEY = "end-times-story-graph-positions:v3";
+const SACRED_PRELUDE_PATH = [
+  "MAL-S01",
+  "MAL-S02",
+  "MAL-S03",
+  "MAL-S04",
+  "MAL-S05",
+  "MAL-S06",
+  "MAL-S07",
+  "MAL-S10",
+  "MAL-END-01",
+];
+const SACRED_PRELUDE_EDGES = new Set(
+  SACRED_PRELUDE_PATH.slice(0, -1).map((node, index) => `${node}:${SACRED_PRELUDE_PATH[index + 1]}`),
+);
 
 const PRELUDE_NODES = [
   { id: "MAL-S01", title: "1. The Year of Woe", x: -210, y: 6, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-1`, route: "The optional Daemonic prelude leads into the revolt." },
@@ -90,6 +106,7 @@ const COLORS = {
   edge: "#524a41",
   edgeActive: "#c7a45b",
   prelude: "#58789b",
+  sacred: "#e0b85b",
 };
 
 const KIND_LABELS = {
@@ -99,40 +116,6 @@ const KIND_LABELS = {
   ending: "Official alternate",
   route: "Repeat route",
 };
-
-const ARROW_HEAD = {
-  lengthToThicknessRatio: 5,
-  widenessToThicknessRatio: 3.4,
-};
-
-const StoryArrowProgram = createEdgeArrowProgram(ARROW_HEAD);
-const StoryCurvedArrowProgram = createEdgeCurveProgram({
-  arrowHead: {
-    extremity: "target",
-    ...ARROW_HEAD,
-  },
-});
-
-const CanonNodeProgram = createNodeBorderProgram({
-  drawHover: drawDiscNodeHover,
-  drawLabel: drawDiscNodeLabel,
-  borders: [
-    { size: { value: 0.11 }, color: { value: "#f0e6d0" } },
-    { size: { value: 0.07 }, color: { value: "#0b0b0b" } },
-    { size: { value: 0.07 }, color: { value: "#f0e6d0" } },
-    { size: { fill: true }, color: { attribute: "color" } },
-  ],
-});
-
-const PreludeNodeProgram = createNodeBorderProgram({
-  drawHover: drawDiscNodeHover,
-  drawLabel: drawDiscNodeLabel,
-  borders: [
-    { size: { value: 0.16 }, color: { value: COLORS.prelude } },
-    { size: { value: 0.07 }, color: { value: "#0b0b0b" } },
-    { size: { fill: true }, color: { attribute: "color" } },
-  ],
-});
 
 const state = {
   graph: null,
@@ -145,6 +128,10 @@ const state = {
   hoveredEdge: null,
   selectedNeighbors: new Set(),
   authoredPositions: new Map(),
+  sacredTimeline: true,
+  sacredNodes: new Set(),
+  sacredEdges: new Set(),
+  sacredCanvas: null,
 };
 
 const graphContainer = document.querySelector("#story-graph");
@@ -197,17 +184,18 @@ async function init() {
         size: nodeSize(kind),
         color: COLORS[kind],
         label: node.title,
-        type: "canon",
+        shape: "circle",
         kind,
         volume: book.id,
         provenance: "canon",
-        forceLabel: false,
+        ...canonBorderAttributes(),
       });
 
       if (localIndex > 0) {
         const previous = events[localIndex - 1].id;
         graph.addDirectedEdgeWithKey(`sequence:${previous}:${node.id}`, previous, node.id, {
-          type: "arrow",
+          path: "line",
+          head: "arrow",
           color: COLORS.edge,
           size: 1.05,
           label: "Then",
@@ -218,7 +206,8 @@ async function init() {
 
     if (previousVolumeLast && events[0]) {
       graph.addDirectedEdgeWithKey(`volume:${previousVolumeLast}:${events[0].id}`, previousVolumeLast, events[0].id, {
-        type: "curved",
+        path: "curved",
+        head: "arrow",
         curvature: 0.12,
         color: "#806b3f",
         size: 1.4,
@@ -232,6 +221,7 @@ async function init() {
 
   addOfficialAlternate(graph);
   connectPreludeToCanon(graph);
+  identifySacredTimeline(graph);
   rememberAuthoredPositions(graph);
   restoreSavedPositions(graph);
   buildRenderer(graph);
@@ -456,18 +446,20 @@ function addPrelude(graph, preludeNodes) {
       size: node.kind === "ending" ? 9 : nodeSize(node.kind),
       color: COLORS[node.kind],
       label: node.label || node.title,
-      type: "prelude",
+      shape: "circle",
       kind: node.kind,
       routeForKind: node.routeForKind,
       volume: "prelude",
       provenance: "prelude",
-      forceLabel: node.kind === "route",
+      labelVisibility: node.kind === "route" ? "visible" : "auto",
+      ...preludeBorderAttributes(),
     });
   });
 
   PRELUDE_EDGES.forEach(({ source, target, label, curvature }, index) => {
     graph.addDirectedEdgeWithKey(`prelude:${index}:${source}:${target}`, source, target, {
-      type: curvature === undefined ? "arrow" : "curved",
+      path: curvature === undefined ? "line" : "curved",
+      head: "arrow",
       ...(curvature === undefined ? {} : { curvature }),
       color: "#496681",
       size: 1.2,
@@ -505,16 +497,17 @@ function addOfficialAlternate(graph) {
     size: nodeSize("ending"),
     color: COLORS.ending,
     label: node.title,
-    type: "square",
+    shape: "square",
     kind: "ending",
     volume: "archaon",
     provenance: "official-alternate",
-    forceLabel: false,
+    ...alternateBorderAttributes(),
   });
 
   if (graph.hasNode("ARC-C5-E01")) {
     graph.addDirectedEdgeWithKey("official-alt:archaon", "ARC-C5-E01", id, {
-      type: "curved",
+      path: "curved",
+      head: "arrow",
       curvature: -0.24,
       color: COLORS.edgeActive,
       size: 1.6,
@@ -527,7 +520,8 @@ function addOfficialAlternate(graph) {
 function connectPreludeToCanon(graph) {
   if (!graph.hasNode("MAL-END-01") || !graph.hasNode("NAG-P-E04")) return;
   graph.addDirectedEdgeWithKey("prelude-to-nagash", "MAL-END-01", "NAG-P-E04", {
-    type: "curved",
+    path: "curved",
+    head: "arrow",
     curvature: 0.15,
     color: "#9b824d",
     size: 1.5,
@@ -536,42 +530,160 @@ function connectPreludeToCanon(graph) {
   });
 }
 
+function borderAttributes(outerSize, outerColor, middleSize, middleColor, innerSize, innerColor) {
+  return {
+    borderOuterSize: outerSize,
+    borderOuterColor: outerColor,
+    borderMiddleSize: middleSize,
+    borderMiddleColor: middleColor,
+    borderInnerSize: innerSize,
+    borderInnerColor: innerColor,
+  };
+}
+
+function canonBorderAttributes() {
+  return borderAttributes(0.11, "#f0e6d0", 0.07, "#0b0b0b", 0.07, "#f0e6d0");
+}
+
+function preludeBorderAttributes() {
+  return borderAttributes(0.16, COLORS.prelude, 0.07, "#0b0b0b", 0, COLORS.prelude);
+}
+
+function alternateBorderAttributes() {
+  return borderAttributes(0.08, "#f0e6d0", 0.04, "#0b0b0b", 0, "#f0e6d0");
+}
+
+function identifySacredTimeline(graph) {
+  const preludeNodes = new Set(SACRED_PRELUDE_PATH);
+  state.sacredNodes = new Set();
+  state.sacredEdges = new Set();
+
+  graph.forEachNode((node, attributes) => {
+    if (attributes.provenance === "canon" || preludeNodes.has(node)) {
+      state.sacredNodes.add(node);
+      graph.setNodeAttribute(node, "sacred", true);
+    }
+  });
+
+  graph.forEachEdge((edge, attributes, source, target) => {
+    const isBookSequence = attributes.relation === "sequence" || attributes.relation === "volume";
+    const isPreludeSequence = attributes.relation === "prelude" && SACRED_PRELUDE_EDGES.has(`${source}:${target}`);
+    const isBridge = attributes.relation === "source-bridge";
+    if (isBookSequence || isPreludeSequence || isBridge) {
+      state.sacredEdges.add(edge);
+      graph.setEdgeAttribute(edge, "sacred", true);
+    }
+  });
+}
+
 function buildRenderer(graph) {
   const renderer = new Sigma(graph, graphContainer, {
-    allowInvalidContainer: false,
-    defaultNodeType: "canon",
-    defaultEdgeType: "arrow",
-    nodeProgramClasses: {
-      canon: CanonNodeProgram,
-      prelude: PreludeNodeProgram,
-      square: NodeSquareProgram,
+    primitives: {
+      depthLayers: ["edges", "sacredEdges", "nodes", "topEdges", "sacredNodes", "topNodes"],
+      nodes: {
+        shapes: [sdfCircle(), sdfSquare({ cornerRadius: 0 })],
+        variables: {
+          borderOuterSize: { type: "number", default: 0.11 },
+          borderOuterColor: { type: "color", default: "#f0e6d0" },
+          borderMiddleSize: { type: "number", default: 0.07 },
+          borderMiddleColor: { type: "color", default: "#0b0b0b" },
+          borderInnerSize: { type: "number", default: 0.07 },
+          borderInnerColor: { type: "color", default: "#f0e6d0" },
+        },
+        layers: [
+          layerBorder({
+            borders: [
+              { size: { attribute: "borderOuterSize" }, color: { attribute: "borderOuterColor" }, mode: "relative" },
+              { size: { attribute: "borderMiddleSize" }, color: { attribute: "borderMiddleColor" }, mode: "relative" },
+              { size: { attribute: "borderInnerSize" }, color: { attribute: "borderInnerColor" }, mode: "relative" },
+              { size: 0, color: { attribute: "color" }, fill: true },
+            ],
+          }),
+        ],
+        label: {
+          font: { family: "Georgia, serif", size: 13, weight: "normal" },
+          color: "#e6ddca",
+          margin: 4,
+        },
+        backdrop: {
+          color: { attribute: "backdropColor", default: "rgba(11, 11, 11, 0.94)" },
+          shadowColor: { attribute: "backdropShadowColor", default: "rgba(0, 0, 0, 0.65)" },
+          shadowBlur: { attribute: "backdropShadowBlur", default: 12 },
+          padding: { attribute: "backdropPadding", default: 5 },
+        },
+      },
+      edges: {
+        paths: [pathLine(), pathCurved(), pathLoop()],
+        extremities: [extremityArrow({ lengthRatio: 5, widthRatio: 3.4 })],
+        layers: [layerPlain()],
+        defaultHead: "arrow",
+        defaultTail: "none",
+        label: {
+          font: { family: "Georgia, serif", size: 11, weight: "normal" },
+          color: "#ded2bc",
+          position: "auto",
+          margin: 5,
+        },
+      },
     },
-    edgeProgramClasses: {
-      arrow: StoryArrowProgram,
-      curved: StoryCurvedArrowProgram,
+    styles: {
+      nodes: [
+        DEPTHLESS_STYLES.nodes,
+        {
+          shape: { attribute: "shape", defaultValue: "circle" },
+          borderOuterSize: { attribute: "borderOuterSize", defaultValue: 0.11 },
+          borderOuterColor: { attribute: "borderOuterColor", defaultValue: "#f0e6d0" },
+          borderMiddleSize: { attribute: "borderMiddleSize", defaultValue: 0.07 },
+          borderMiddleColor: { attribute: "borderMiddleColor", defaultValue: "#0b0b0b" },
+          borderInnerSize: { attribute: "borderInnerSize", defaultValue: 0.07 },
+          borderInnerColor: { attribute: "borderInnerColor", defaultValue: "#f0e6d0" },
+          labelColor: "#e6ddca",
+          labelFont: "Georgia, serif",
+          labelSize: 13,
+          depth: "nodes",
+          cursor: "grab",
+          backdropArea: "node",
+          backdropVisibility: "hidden",
+        },
+      ],
+      edges: [
+        DEPTHLESS_STYLES.edges,
+        {
+          path: { attribute: "path", defaultValue: "line" },
+          head: { attribute: "head", defaultValue: "arrow" },
+          tail: "none",
+          curvature: { attribute: "curvature", defaultValue: 0 },
+          labelColor: "#ded2bc",
+          labelFont: "Georgia, serif",
+          labelSize: 11,
+          labelPosition: "auto",
+          depth: "edges",
+          cursor: "pointer",
+        },
+      ],
     },
-    labelColor: { color: "#e6ddca" },
-    labelFont: "Georgia, serif",
-    labelSize: 13,
-    labelDensity: 0.08,
-    labelGridCellSize: 110,
-    labelRenderedSizeThreshold: 14,
-    renderEdgeLabels: true,
-    edgeLabelColor: { color: "#ded2bc" },
-    edgeLabelFont: "Georgia, serif",
-    edgeLabelSize: 11,
-    edgeLabelWeight: "normal",
-    minEdgeThickness: 0.8,
-    enableEdgeEvents: true,
-    zIndex: true,
-    minCameraRatio: 0.04,
-    maxCameraRatio: 2.5,
-    nodeReducer: (node, data) => reduceNode(node, data),
-    edgeReducer: (edge, data) => reduceEdge(edge, data),
+    settings: {
+      allowInvalidContainer: false,
+      itemSizesReference: "screen",
+      autoRescale: "once",
+      labelDensity: 0.08,
+      labelGridCellSize: 110,
+      labelRenderedSizeThreshold: 14,
+      renderEdgeLabels: true,
+      minEdgeThickness: 0.8,
+      enableEdgeEvents: true,
+      enableNodeDrag: true,
+      enableCameraMouseRotation: false,
+      minCameraRatio: 0.04,
+      maxCameraRatio: 2.5,
+    },
+    nodeReducer: (node, data, attributes) => reduceNode(node, data, attributes),
+    edgeReducer: (edge, data, attributes) => reduceEdge(edge, data, attributes),
   });
 
   state.renderer = renderer;
   renderer.setCustomBBox(renderer.getBBox());
+  setupSacredTimelineLayer(renderer, graph);
 
   renderer.on("enterNode", ({ node }) => {
     state.hoveredNode = node;
@@ -601,41 +713,127 @@ function buildRenderer(graph) {
 }
 
 function bindNodeDragging(renderer, graph) {
-  let draggedNode = null;
-  let positionChanged = false;
-
-  renderer.on("downNode", ({ node, event }) => {
-    draggedNode = node;
-    positionChanged = false;
+  renderer.on("nodeDragStart", () => {
     graphContainer.classList.add("is-dragging-node");
-    graph.setNodeAttribute(node, "highlighted", true);
-    event.preventSigmaDefault();
   });
 
-  renderer.on("moveBody", ({ event }) => {
-    if (!draggedNode) return;
-    const position = renderer.viewportToGraph(event);
-    if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) return;
-    graph.mergeNodeAttributes(draggedNode, { x: position.x, y: position.y });
-    const node = state.nodes.get(draggedNode);
-    if (node) Object.assign(node, position);
-    positionChanged = true;
-    event.preventSigmaDefault();
-    if (event.original?.cancelable) event.original.preventDefault();
+  renderer.on("nodeDrag", ({ allDraggedNodes }) => {
+    allDraggedNodes.forEach((node) => {
+      const position = graph.getNodeAttributes(node);
+      const record = state.nodes.get(node);
+      if (record) Object.assign(record, { x: position.x, y: position.y });
+    });
   });
 
-  const finishDragging = () => {
-    if (!draggedNode) return;
-    graph.removeNodeAttribute(draggedNode, "highlighted");
-    if (positionChanged) saveCustomPositions(graph);
-    draggedNode = null;
-    positionChanged = false;
+  renderer.on("nodeDragEnd", () => {
+    saveCustomPositions(graph);
     graphContainer.classList.remove("is-dragging-node");
     graphContainer.classList.remove("is-node-hovered");
-  };
+  });
+}
 
-  renderer.getMouseCaptor().on("mouseup", finishDragging);
-  renderer.getTouchCaptor().on("touchup", finishDragging);
+function setupSacredTimelineLayer(renderer, graph) {
+  const canvas = renderer.createCanvas("sacred-timeline", {
+    beforeLayer: "stage",
+    style: {
+      inset: "0",
+      pointerEvents: "none",
+    },
+  });
+  state.sacredCanvas = canvas;
+
+  const draw = () => drawSacredTimeline(renderer, graph, canvas);
+  renderer.on("afterRender", draw);
+  renderer.on("resize", draw);
+  requestAnimationFrame(draw);
+}
+
+function drawSacredTimeline(renderer, graph, canvas) {
+  const context = canvas.getContext("2d");
+  if (!context) return;
+
+  const { width, height } = renderer.getDimensions();
+  const pixelRatio = window.devicePixelRatio || 1;
+  const scaledWidth = Math.max(1, Math.round(width * pixelRatio));
+  const scaledHeight = Math.max(1, Math.round(height * pixelRatio));
+  if (canvas.width !== scaledWidth || canvas.height !== scaledHeight) {
+    canvas.width = scaledWidth;
+    canvas.height = scaledHeight;
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+  }
+
+  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  context.clearRect(0, 0, width, height);
+  if (!state.sacredTimeline) return;
+
+  const visibleSacredEdges = [...state.sacredEdges].filter((edge) => {
+    const source = graph.source(edge);
+    const target = graph.target(edge);
+    return nodeIsVisible(graph.getNodeAttributes(source)) && nodeIsVisible(graph.getNodeAttributes(target));
+  });
+
+  context.save();
+  context.globalCompositeOperation = "lighter";
+  context.lineCap = "round";
+  context.lineJoin = "round";
+
+  context.strokeStyle = "rgba(224, 184, 91, 0.13)";
+  context.lineWidth = 5;
+  context.shadowColor = "rgba(255, 213, 105, 0.65)";
+  context.shadowBlur = 10;
+  traceSacredEdges(context, renderer, graph, visibleSacredEdges);
+  context.stroke();
+
+  context.strokeStyle = "rgba(255, 232, 160, 0.23)";
+  context.lineWidth = 1.8;
+  context.shadowBlur = 4;
+  traceSacredEdges(context, renderer, graph, visibleSacredEdges);
+  context.stroke();
+
+  context.strokeStyle = "rgba(255, 222, 128, 0.2)";
+  context.lineWidth = 1.25;
+  context.shadowBlur = 6;
+  state.sacredNodes.forEach((node) => {
+    if (!graph.hasNode(node)) return;
+    const attributes = graph.getNodeAttributes(node);
+    if (!nodeIsVisible(attributes)) return;
+    const displayData = renderer.getNodeDisplayData(node);
+    if (!displayData || displayData.visibility === "hidden") return;
+    const position = renderer.graphToViewport({ x: attributes.x, y: attributes.y });
+    const radius = Math.max(3, renderer.scaleSize(displayData.size) + 3.5);
+    context.beginPath();
+    context.arc(position.x, position.y, radius, 0, Math.PI * 2);
+    context.stroke();
+  });
+
+  context.restore();
+}
+
+function traceSacredEdges(context, renderer, graph, edges) {
+  context.beginPath();
+  edges.forEach((edge) => {
+    const sourceAttributes = graph.getNodeAttributes(graph.source(edge));
+    const targetAttributes = graph.getNodeAttributes(graph.target(edge));
+    const edgeAttributes = graph.getEdgeAttributes(edge);
+    const source = renderer.graphToViewport({ x: sourceAttributes.x, y: sourceAttributes.y });
+    const target = renderer.graphToViewport({ x: targetAttributes.x, y: targetAttributes.y });
+    context.moveTo(source.x, source.y);
+
+    if (edgeAttributes.path === "curved") {
+      const curvature = Number(edgeAttributes.curvature) || 0;
+      const dx = target.x - source.x;
+      const dy = target.y - source.y;
+      const midpointX = (source.x + target.x) / 2;
+      const midpointY = (source.y + target.y) / 2;
+      const controlX = midpointX - dy * curvature;
+      const controlY = midpointY + dx * curvature;
+      context.quadraticCurveTo(controlX, controlY, target.x, target.y);
+      return;
+    }
+
+    context.lineTo(target.x, target.y);
+  });
 }
 
 function rememberAuthoredPositions(graph) {
@@ -703,28 +901,39 @@ function resetNodePositions() {
   state.renderer.setCustomBBox(state.renderer.getBBox());
 }
 
-function reduceNode(node, data) {
+function reduceNode(node, data, attributes) {
   const next = { ...data };
-  if (!nodeIsVisible(data)) {
-    next.hidden = true;
+  if (!nodeIsVisible(attributes)) {
+    next.visibility = "hidden";
     return next;
   }
 
   const selected = state.selectedNode === node;
   const hovered = state.hoveredNode === node;
+  if (state.sacredTimeline && state.sacredNodes.has(node)) {
+    next.borderOuterColor = COLORS.sacred;
+    next.depth = "sacredNodes";
+  }
   if (state.selectedNode && !selected && !state.selectedNeighbors.has(node)) {
     next.color = COLORS.dim;
     next.label = "";
+    next.labelVisibility = "hidden";
   }
   if (selected || hovered) {
     next.size = data.size * (selected ? 1.55 : 1.3);
-    next.forceLabel = true;
+    next.labelVisibility = "visible";
+    next.backdropVisibility = "visible";
+    next.backdropColor = "rgba(11, 11, 11, 0.92)";
+    next.backdropShadowColor = selected ? "rgba(224, 184, 91, 0.72)" : "rgba(0, 0, 0, 0.72)";
+    next.backdropShadowBlur = selected ? 18 : 12;
+    next.backdropPadding = 5;
+    next.depth = "topNodes";
     next.zIndex = 10;
   }
   return next;
 }
 
-function reduceEdge(edge, data) {
+function reduceEdge(edge, data, attributes) {
   const next = { ...data };
   const source = state.graph.source(edge);
   const target = state.graph.target(edge);
@@ -732,7 +941,7 @@ function reduceEdge(edge, data) {
   const targetData = state.graph.getNodeAttributes(target);
 
   if (!nodeIsVisible(sourceData) || !nodeIsVisible(targetData)) {
-    next.hidden = true;
+    next.visibility = "hidden";
     return next;
   }
 
@@ -741,26 +950,36 @@ function reduceEdge(edge, data) {
   const hovered = state.hoveredEdge === edge;
   const showLabel = hovered;
 
+  if (state.sacredTimeline && state.sacredEdges.has(edge)) {
+    next.color = COLORS.sacred;
+    next.size = Math.max(1.45, data.size || 1);
+    next.depth = "sacredEdges";
+    next.zIndex = 2;
+  }
+
   if (state.selectedNode) {
     const connected = selectedConnection;
     next.color = connected ? COLORS.edgeActive : "#25231f";
     next.size = connected ? Math.max(1.8, data.size || 1) : 0.35;
+    next.depth = connected ? "topEdges" : "edges";
     next.zIndex = connected ? 5 : 0;
   }
 
   if (!state.selectedNode && hoveredConnection) {
     next.color = COLORS.edgeActive;
     next.size = Math.max(1.55, data.size || 1);
+    next.depth = "topEdges";
     next.zIndex = 4;
   }
 
   if (hovered) {
     next.color = "#f0e6d0";
     next.size = Math.max(2.2, data.size || 1);
+    next.depth = "topEdges";
     next.zIndex = 7;
   }
 
-  next.forceLabel = showLabel;
+  next.labelVisibility = showLabel ? "visible" : "hidden";
   if (!showLabel) next.label = "";
   return next;
 }
@@ -783,6 +1002,11 @@ function bindControls() {
       toggleSet(state.activeKinds, input.value, input.checked);
       state.renderer.refresh();
     });
+  });
+
+  document.querySelector("#sacred-timeline").addEventListener("change", (event) => {
+    state.sacredTimeline = event.currentTarget.checked;
+    state.renderer.refresh();
   });
 
   searchInput.addEventListener("input", renderSearchResults);
@@ -1001,13 +1225,15 @@ function clearSearch() {
 
 function resetGraph() {
   document.querySelectorAll('input[name="volume"], input[name="kind"]').forEach((input) => { input.checked = true; });
+  document.querySelector("#sacred-timeline").checked = true;
   state.activeVolumes = new Set(["prelude", ...BOOKS.map((book) => book.id)]);
   state.activeKinds = new Set(["event", "battle", "playable", "ending"]);
+  state.sacredTimeline = true;
   searchInput.value = "";
   searchResults.replaceChildren();
   clearSelection();
   resetNodePositions();
-  state.renderer.getCamera().animatedReset({ duration: 500 });
+  state.renderer.getCamera().reset({ duration: 500 });
 }
 
 function updateTotals(events) {
