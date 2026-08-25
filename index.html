@@ -14,67 +14,89 @@
   <meta name="twitter:description" content="An unofficial branching campaign reference for Warhammer Fantasy's End Times.">
   <meta name="twitter:image" content="https://jeremyglebe.com/site.whfb8.end-of-times/assets/og.png">
   <title>The End of Times — A Branching Narrative Campaign</title>
-  <link rel="stylesheet" href="styles/reference.css?v=1">
+  <link rel="stylesheet" href="styles/reference.css?v=2">
 </head>
-<body class="home-page">
-  <main>
-    <header class="site-header">
-      <a class="site-name" href="#top">The End of Times</a>
-      <nav aria-label="Main navigation">
-        <a href="graph/">Story graph</a>
-        <a href="research/nagash/">Research</a>
-        <a href="#prelude">Prelude</a>
-      </nav>
-    </header>
+<body>
+  <main class="dashboard">
+    <div class="dashboard-inner">
+      <p class="kicker">Warhammer Fantasy Battles · 8th Edition fan campaign</p>
+      <h1>The End<br>of Times</h1>
+      <p class="lead">A branching narrative campaign built from the published End Times story and scenarios, where battle results can change what follows.</p>
 
-    <article class="home-content" id="top">
-      <header class="home-intro">
-        <p class="kicker">Unofficial Warhammer Fantasy Battles 8th Edition campaign</p>
-        <h1>The End of Times</h1>
-        <p class="lede">A branching narrative campaign for the End Times.</p>
-        <p>This site records the published story and scenarios, then uses them as the foundation for a connected campaign in which battles can change what follows.</p>
-      </header>
-
-      <nav class="quick-links" aria-label="Project references">
-        <a href="graph/">
-          <strong>Story graph</strong>
-          <span>Explore the official chronology, playable battles, and published branches.</span>
-        </a>
-        <a href="research/nagash/">
-          <strong>Research</strong>
-          <span>Read the sourced chronology and battle register for all five volumes.</span>
-        </a>
-      </nav>
-
-      <section class="plain-section" id="campaign">
-        <h2>About the project</h2>
-        <p>The original books tell one continuous story and contain many individual scenarios, but they do not connect the full saga into a single campaign. This project will use the canonical battles as its spine and let their results affect later forces, alliances, objectives, and routes.</p>
-        <p>First, the official sequence is being recorded in full. Alternate history and player decisions will be added only after that foundation is clear.</p>
-        <p class="status-line"><strong>Current state:</strong> all five volumes are mapped; branching campaign design is the next phase.</p>
+      <section class="dashboard-section" aria-labelledby="start-here">
+        <div class="dashboard-section__header">
+          <p class="section-kicker">Campaign reference</p>
+          <h2 id="start-here">Start here</h2>
+          <p>The official sequence is mapped first. Campaign branches and player decisions will be built on that record.</p>
+        </div>
+        <div class="cards">
+          <a class="card" href="graph/">
+            <small class="card-label">Interactive map</small>
+            <strong>Story Graph</strong>
+            <span>Explore the complete chronology, playable battles, narrative-only events, and published branches.</span>
+          </a>
+          <a class="card" href="research/nagash/">
+            <small class="card-label">Five-volume archive</small>
+            <strong>Canonical Research</strong>
+            <span>Read the sourced event chronology, battle register, and scenario audit for every End Times volume.</span>
+          </a>
+          <a class="card" href="https://jeremyglebe.com/site.whfb8.mallobaude-english-edition/">
+            <small class="card-label">Recommended prelude</small>
+            <strong>The Revolt of Mallobaude</strong>
+            <span>Begin with the standalone Bretonnian Civil War campaign before the wider catastrophe reaches the Old World.</span>
+          </a>
+        </div>
       </section>
 
-      <section class="plain-section" aria-labelledby="volumes-title">
-        <h2 id="volumes-title">Source volumes</h2>
-        <ol class="volume-list">
-          <li><span>I</span><a href="research/nagash/">Nagash</a><small>Death returns</small></li>
-          <li><span>II</span><a href="research/glottkin/">Glottkin</a><small>The north descends</small></li>
-          <li><span>III</span><a href="research/khaine/">Khaine</a><small>Ulthuan divided</small></li>
-          <li><span>IV</span><a href="research/thanquol/">Thanquol</a><small>The underworld rises</small></li>
-          <li><span>V</span><a href="research/archaon/">Archaon</a><small>The final reckoning</small></li>
-        </ol>
+      <section class="dashboard-section" aria-labelledby="canonical-research">
+        <div class="dashboard-section__header">
+          <p class="section-kicker">Source record</p>
+          <h2 id="canonical-research">Canonical Research</h2>
+          <p>Concise original summaries of the five narrative volumes, cross-referenced against their rules books and official scenarios.</p>
+        </div>
+        <div class="cards volume-cards">
+          <a class="card" href="research/nagash/">
+            <small class="card-label">Volume I</small>
+            <strong>Nagash</strong>
+            <span>Death returns and Nehekhara falls.</span>
+          </a>
+          <a class="card" href="research/glottkin/">
+            <small class="card-label">Volume II</small>
+            <strong>Glottkin</strong>
+            <span>The north descends upon the Empire.</span>
+          </a>
+          <a class="card" href="research/khaine/">
+            <small class="card-label">Volume III</small>
+            <strong>Khaine</strong>
+            <span>Ulthuan divides and the Vortex is unbound.</span>
+          </a>
+          <a class="card" href="research/thanquol/">
+            <small class="card-label">Volume IV</small>
+            <strong>Thanquol</strong>
+            <span>The Under-Empire rises across the world.</span>
+          </a>
+          <a class="card" href="research/archaon/">
+            <small class="card-label">Volume V</small>
+            <strong>Archaon</strong>
+            <span>The last alliance fights beneath Middenheim.</span>
+          </a>
+        </div>
       </section>
 
-      <section class="plain-section" id="prelude">
-        <h2>Bretonnian Civil War prelude</h2>
-        <p>Groups with a Bretonnian player can begin with <em>The Revolt of Mallobaude</em>, a separate branching campaign that leads into the wider catastrophe.</p>
-        <p><a class="inline-link" href="https://jeremyglebe.com/site.whfb8.mallobaude-english-edition/">Open the prelude campaign →</a></p>
+      <section class="dashboard-section dashboard-section--compact" aria-labelledby="project-status">
+        <div class="dashboard-section__header">
+          <p class="section-kicker">Work in progress</p>
+          <h2 id="project-status">About the project</h2>
+        </div>
+        <div class="cards">
+          <article class="card card--note">
+            <small class="card-label">Current phase</small>
+            <strong>From source map to campaign</strong>
+            <span>The five official volumes are mapped. The next phase is identifying meaningful branch points, battle consequences, and decisions without losing the shape of the original story.</span>
+          </article>
+        </div>
       </section>
-    </article>
-
-    <footer class="site-footer">
-      <p>An unofficial fan project for Warhammer Fantasy Battles 8th Edition.</p>
-      <p>Research edition · Work in progress</p>
-    </footer>
+    </div>
   </main>
 </body>
 </html>
