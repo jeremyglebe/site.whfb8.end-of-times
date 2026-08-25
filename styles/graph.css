@@ -1,16 +1,11 @@
 .graph-body {
   min-width: 320px;
-  background:
-    radial-gradient(circle at 48% 14%, rgba(103, 29, 25, 0.22), transparent 34rem),
-    #0b0b0b;
+  background: #0b0b0b;
 }
 
 .graph-page {
   min-height: 100vh;
-  background:
-    linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px),
-    linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px);
-  background-size: 84px 84px;
+  background: #0b0b0b;
 }
 
 .graph-hero,
@@ -23,57 +18,54 @@
 
 .graph-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
-  gap: clamp(3rem, 9vw, 9rem);
-  align-items: end;
-  padding: clamp(5rem, 9vw, 8rem) 0 clamp(4rem, 7vw, 6rem);
+  grid-template-columns: minmax(340px, 0.75fr) minmax(320px, 1.25fr);
+  gap: 3rem;
+  align-items: start;
+  padding: 1.75rem 0 1rem;
 }
 
 .graph-hero h1 {
   margin: 0;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(4.4rem, 10vw, 9rem);
+  font-size: clamp(2rem, 3vw, 2.5rem);
   font-weight: 400;
-  letter-spacing: -0.07em;
-  line-height: 0.72;
-  text-transform: uppercase;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-transform: none;
 }
 
 .graph-hero h1 span {
-  display: block;
-  margin: 0.28em 0 0 0.52em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(230, 221, 202, 0.72);
-  font-size: 0.55em;
-  letter-spacing: -0.01em;
-  line-height: 0.9;
+  display: inline;
+  margin: 0;
+  color: inherit;
+  -webkit-text-stroke: 0;
+  font-size: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
 }
 
 .graph-hero-copy {
-  padding-bottom: 0.35rem;
   color: #b3a999;
-  font-family: Georgia, serif;
-  font-size: clamp(1.08rem, 1.6vw, 1.35rem);
-  line-height: 1.6;
+  font-size: 0.9rem;
+  line-height: 1.55;
 }
 
 .graph-hero-copy p { margin: 0; }
 
 .graph-hero-copy .graph-status {
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
   color: #777064;
   border-top: 1px solid var(--line);
-  font-family: var(--font-geist-sans), sans-serif;
-  font-size: 0.78rem;
-  line-height: 1.6;
+  font-size: 0.76rem;
+  line-height: 1.5;
 }
 
 .graph-shell {
   overflow: hidden;
   background: #0f0e0d;
   border: 1px solid var(--line);
-  box-shadow: 0 30px 100px rgba(0,0,0,0.28);
+  box-shadow: none;
 }
 
 .graph-toolbar {
@@ -81,7 +73,7 @@
   gap: 2rem;
   align-items: end;
   justify-content: space-between;
-  padding: clamp(1.5rem, 3vw, 2.4rem);
+  padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--line);
 }
 
@@ -90,7 +82,7 @@
 .graph-toolbar h2 {
   margin: 0;
   font-family: Georgia, serif;
-  font-size: clamp(1.8rem, 3.4vw, 3rem);
+  font-size: clamp(1.35rem, 2.5vw, 2rem);
   font-weight: 400;
   letter-spacing: -0.035em;
   line-height: 1;
@@ -517,14 +509,14 @@
 
 .graph-method {
   display: grid;
-  grid-template-columns: 0.45fr 1.55fr;
-  gap: clamp(2rem, 8vw, 7rem);
-  padding: clamp(6rem, 11vw, 10rem) 0;
+  grid-template-columns: 12rem 1fr;
+  gap: 2rem;
+  padding: 2.5rem 0;
 }
 
-.graph-method .eyebrow { margin-top: 0.4rem; }
-.graph-method h2 { max-width: 900px; margin: 0; font-family: Georgia, serif; font-size: clamp(2.5rem, 5vw, 5rem); font-weight: 400; letter-spacing: -0.04em; line-height: 0.98; }
-.graph-method-copy { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(2rem, 4vw, 4rem); margin-top: 3rem; color: #978e80; font-family: Georgia, serif; line-height: 1.7; }
+.graph-method .eyebrow { margin-top: 0.2rem; }
+.graph-method h2 { max-width: 900px; margin: 0; font-family: Georgia, serif; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 400; letter-spacing: -0.025em; line-height: 1.1; }
+.graph-method-copy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 1.25rem; color: #8f877a; font-size: 0.82rem; line-height: 1.55; }
 .graph-method-copy p { margin: 0; }
 
 @media (max-width: 1220px) {
@@ -551,7 +543,7 @@
 @media (max-width: 560px) {
   .graph-hero, .graph-shell, .graph-method, .graph-page footer { width: calc(100% - 1.25rem); }
   .graph-hero { padding-top: 4rem; }
-  .graph-hero h1 { font-size: clamp(3.4rem, 18vw, 5rem); }
+  .graph-hero h1 { font-size: clamp(2.2rem, 11vw, 2.8rem); }
   .graph-controls { grid-template-columns: 1fr; }
   .search-control, .graph-legend, .graph-reset { grid-column: auto; }
   .graph-canvas-panel { min-height: 540px; }
