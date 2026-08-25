@@ -252,6 +252,7 @@
 .canon-ring,
 .prelude-ring,
 .alternate-square,
+.route-node,
 .decision-diamond {
   display: inline-block;
   flex: 0 0 auto;
@@ -281,6 +282,7 @@
 .canon-ring { border: 2px solid var(--paper); border-radius: 50%; box-shadow: inset 0 0 0 2px #12110f, inset 0 0 0 3px var(--paper); }
 .prelude-ring { border: 3px solid #58789b; border-radius: 50%; box-shadow: inset 0 0 0 1px #12110f; }
 .alternate-square { background: #d6ba76; border: 1px solid var(--paper); }
+.route-node { width: 9px; height: 9px; margin: 2px; background: #58789b; border: 1px solid #9ab2ca; border-radius: 50%; }
 .decision-diamond { width: 11px; height: 11px; margin: 1px; background: #70685c; border: 1px solid var(--paper); transform: rotate(45deg); }
 
 .direction-arrow {
@@ -348,9 +350,12 @@
 .story-graph {
   position: absolute;
   inset: 0;
+  cursor: grab;
   outline: 0;
 }
 
+.story-graph.is-node-hovered { cursor: move; }
+.story-graph.is-dragging-node { cursor: grabbing; }
 .story-graph:focus-visible { box-shadow: inset 0 0 0 1px var(--gold); }
 
 .graph-loading {
@@ -373,23 +378,6 @@
 .graph-loading p { margin: 1rem 0 0; }
 
 @keyframes graph-spin { to { transform: rotate(360deg); } }
-
-.graph-book-key {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  left: 1rem;
-  z-index: 1;
-  display: flex;
-  gap: 0.5rem;
-  justify-content: space-between;
-  pointer-events: none;
-  color: rgba(199, 164, 91, 0.48);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.52rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 
 .graph-instruction {
   position: absolute;
@@ -567,7 +555,6 @@
   .graph-controls { grid-template-columns: 1fr; }
   .search-control, .graph-legend, .graph-reset { grid-column: auto; }
   .graph-canvas-panel { min-height: 540px; }
-  .graph-book-key { display: none; }
   .graph-instruction { right: 0.7rem; bottom: 0.6rem; left: 0.7rem; text-align: center; }
   .graph-method-copy { grid-template-columns: 1fr; }
 }

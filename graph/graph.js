@@ -1,5 +1,6 @@
 import Graph from "graphology";
 import Sigma from "sigma";
+import { Graph as DagreGraph, layout as layoutDirectedGraph } from "@dagrejs/dagre";
 import { createNodeBorderProgram } from "@sigma/node-border";
 import { NodeSquareProgram } from "@sigma/node-square";
 import { createEdgeCurveProgram } from "@sigma/edge-curve";
@@ -10,65 +11,74 @@ import {
 } from "sigma/rendering";
 
 const BOOKS = [
-  { id: "nagash", code: "NAG", roman: "I", title: "Nagash", path: "../research/nagash/index.html", x: 0 },
-  { id: "glottkin", code: "GLO", roman: "II", title: "Glottkin", path: "../research/glottkin/index.html", x: 32 },
-  { id: "khaine", code: "KHA", roman: "III", title: "Khaine", path: "../research/khaine/index.html", x: 64 },
-  { id: "thanquol", code: "THA", roman: "IV", title: "Thanquol", path: "../research/thanquol/index.html", x: 96 },
-  { id: "archaon", code: "ARC", roman: "V", title: "Archaon", path: "../research/archaon/index.html", x: 128 },
+  { id: "nagash", code: "NAG", roman: "I", title: "Nagash", path: "../research/nagash/index.html", x: 4 },
+  { id: "glottkin", code: "GLO", roman: "II", title: "Glottkin", path: "../research/glottkin/index.html", x: 60 },
+  { id: "khaine", code: "KHA", roman: "III", title: "Khaine", path: "../research/khaine/index.html", x: 116 },
+  { id: "thanquol", code: "THA", roman: "IV", title: "Thanquol", path: "../research/thanquol/index.html", x: 172 },
+  { id: "archaon", code: "ARC", roman: "V", title: "Archaon", path: "../research/archaon/index.html", x: 228 },
 ];
 
 const MALLOBAUDE_BASE = "https://jeremyglebe.com/site.whfb8.mallobaude-english-edition/guide.html";
+const POSITION_STORAGE_KEY = "end-times-story-graph-positions:v2";
 
 const PRELUDE_NODES = [
   { id: "MAL-S01", title: "1. The Year of Woe", x: -65, y: 45, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-1`, route: "The optional Daemonic prelude leads into the revolt." },
   { id: "MAL-S02", title: "2. The Revolt", x: -65, y: 32, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-2`, route: "The struggle can repeat across Dukedoms until Aquitaine is selected." },
+  { id: "MAL-REPEAT-S02", title: "Repeat The Revolt", label: "↻", x: -78, y: 26, kind: "route", routeForKind: "playable", url: `${MALLOBAUDE_BASE}#stage-2`, summary: "The campaign may return to The Revolt in another Dukedom." },
   { id: "MAL-S03", title: "3. The Battle of Châlons", x: -65, y: 19, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-3` },
   { id: "MAL-S04", title: "4. The Betrayal", x: -65, y: 6, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-4` },
   { id: "MAL-S05", title: "5. The Conquest", x: -65, y: -7, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-5`, route: "The struggle can repeat until Quenelles is selected. The Revelation may occur from this point onward." },
-  { id: "MAL-REVELATION", title: "The Revelation", x: -47, y: -7, kind: "event", url: `${MALLOBAUDE_BASE}#revelation`, route: "Mallobaude's true nature changes the armies and unlocks two campaign interludes." },
-  { id: "MAL-RED-DUKE", title: "The Red Duke", x: -42, y: 5, kind: "playable", url: `${MALLOBAUDE_BASE}#red-duke`, route: "An optional interlude; play returns to the interrupted campaign stage." },
-  { id: "MAL-ASRAI", title: "The Asrai", x: -42, y: -19, kind: "event", url: `${MALLOBAUDE_BASE}#asrai`, route: "The alliance changes, then play returns to the interrupted campaign stage." },
-  { id: "MAL-S06", title: "6. The Battle of Quenelles", x: -65, y: -20, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-6`, route: "Mallobaude's victory opens the Road to Couronne; Louen's victory begins the Serpent's Flight." },
-  { id: "MAL-S07", title: "7. The Road to Couronne", x: -50, y: -34, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-7`, route: "The route can repeat, detour through La Maisontaal, or advance to Couronne." },
-  { id: "MAL-S08", title: "8. The Twelfth Battle of La Maisontaal", x: -32, y: -22, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-8`, route: "A Rebel victory opens the duel for Alakanash; a Loyalist victory returns to the road." },
-  { id: "MAL-S09", title: "9. The Duel for Alakanash", x: -25, y: -8, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-9`, route: "After the duel, the campaign returns to the Road to Couronne." },
-  { id: "MAL-S10", title: "10. The Battle of Couronne", x: -20, y: 8, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-10`, route: "Its result selects the Coronation of Gilles or the Vampire King conclusion." },
-  { id: "MAL-S11", title: "11. The Serpent's Flight", x: -80, y: -34, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-11`, route: "The pursuit can repeat until Mousillon is selected." },
-  { id: "MAL-S12", title: "12. The Siege of Mousillon", x: -80, y: -48, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-12`, route: "Its result selects one of the campaign's three written conclusions." },
-  { id: "MAL-END-01", title: "The Coronation of Gilles", x: -20, y: 40, kind: "ending", url: `${MALLOBAUDE_BASE}#conclusion-1`, route: "The published canonical conclusion joins the opening record in Nagash." },
-  { id: "MAL-END-02", title: "The Triumph of Louen", x: -65, y: -60, kind: "ending", url: `${MALLOBAUDE_BASE}#conclusion-2` },
-  { id: "MAL-END-03", title: "The Vampire King", x: -42, y: -60, kind: "ending", url: `${MALLOBAUDE_BASE}#conclusion-3` },
+  { id: "MAL-REPEAT-S05", title: "Repeat The Conquest", label: "↻", x: -78, y: -13, kind: "route", routeForKind: "playable", url: `${MALLOBAUDE_BASE}#stage-5`, summary: "The campaign may return to The Conquest in another Dukedom." },
+  { id: "MAL-REVELATION", title: "The Revelation", x: -48, y: -7, kind: "event", url: `${MALLOBAUDE_BASE}#revelation`, route: "Mallobaude's true nature changes the armies and unlocks two campaign interludes." },
+  { id: "MAL-RED-DUKE", title: "The Red Duke", x: -34, y: 5, kind: "playable", url: `${MALLOBAUDE_BASE}#red-duke`, route: "An optional interlude; play returns to the interrupted campaign stage." },
+  { id: "MAL-ASRAI", title: "The Asrai", x: -34, y: -19, kind: "event", url: `${MALLOBAUDE_BASE}#asrai`, route: "The alliance changes, then play returns to the interrupted campaign stage." },
+  { id: "MAL-S06", title: "6. The Battle of Quenelles", x: -65, y: -22, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-6`, route: "Mallobaude's victory opens the Road to Couronne; Louen's victory begins the Serpent's Flight." },
+  { id: "MAL-S07", title: "7. The Road to Couronne", x: -40, y: -38, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-7`, route: "The route can repeat, detour through La Maisontaal, or advance to Couronne." },
+  { id: "MAL-REPEAT-S07", title: "Repeat The Road to Couronne", label: "↻", x: -50, y: -48, kind: "route", routeForKind: "playable", url: `${MALLOBAUDE_BASE}#stage-7`, summary: "The campaign may return to the Road to Couronne through another Dukedom." },
+  { id: "MAL-S08", title: "8. The Twelfth Battle of La Maisontaal", x: -18, y: -27, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-8`, route: "A Rebel victory opens the duel for Alakanash; a Loyalist victory returns to the road." },
+  { id: "MAL-S09", title: "9. The Duel for Alakanash", x: -18, y: -9, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-9`, route: "After the duel, the campaign returns to the Road to Couronne." },
+  { id: "MAL-S10", title: "10. The Battle of Couronne", x: -40, y: 18, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-10`, route: "Its result selects the Coronation of Gilles or the Vampire King conclusion." },
+  { id: "MAL-S11", title: "11. The Serpent's Flight", x: -80, y: -38, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-11`, route: "The pursuit can repeat until Mousillon is selected." },
+  { id: "MAL-REPEAT-S11", title: "Continue The Serpent's Flight", label: "↻", x: -92, y: -46, kind: "route", routeForKind: "playable", url: `${MALLOBAUDE_BASE}#stage-11`, summary: "The pursuit may continue before Mousillon is selected." },
+  { id: "MAL-S12", title: "12. The Siege of Mousillon", x: -80, y: -53, kind: "playable", url: `${MALLOBAUDE_BASE}#stage-12`, route: "Its result selects one of the campaign's three written conclusions." },
+  { id: "MAL-END-01", title: "The Coronation of Gilles", x: -18, y: 35, kind: "ending", url: `${MALLOBAUDE_BASE}#conclusion-1`, route: "The published canonical conclusion joins the opening record in Nagash." },
+  { id: "MAL-END-02", title: "The Triumph of Louen", x: -62, y: -64, kind: "ending", url: `${MALLOBAUDE_BASE}#conclusion-2` },
+  { id: "MAL-END-03", title: "The Vampire King", x: -4, y: 18, kind: "ending", url: `${MALLOBAUDE_BASE}#conclusion-3` },
 ];
 
 const PRELUDE_EDGES = [
-  ["MAL-S01", "MAL-S02", "Continue"],
-  ["MAL-S02", "MAL-S02", "Another Dukedom"],
-  ["MAL-S02", "MAL-S03", "Aquitaine selected"],
-  ["MAL-S03", "MAL-S04", "Continue"],
-  ["MAL-S04", "MAL-S05", "Continue"],
-  ["MAL-S05", "MAL-S05", "Another Dukedom"],
-  ["MAL-S05", "MAL-REVELATION", "Reveal Mallobaude"],
-  ["MAL-REVELATION", "MAL-S05", "Return"],
-  ["MAL-REVELATION", "MAL-RED-DUKE", "Optional interlude"],
-  ["MAL-RED-DUKE", "MAL-REVELATION", "Return"],
-  ["MAL-REVELATION", "MAL-ASRAI", "Alliance changes"],
-  ["MAL-ASRAI", "MAL-REVELATION", "Return"],
-  ["MAL-S05", "MAL-S06", "Quenelles selected"],
-  ["MAL-S06", "MAL-S07", "Mallobaude wins"],
-  ["MAL-S06", "MAL-S11", "Louen wins"],
-  ["MAL-S07", "MAL-S07", "Another Dukedom"],
-  ["MAL-S07", "MAL-S08", "La Maisontaal detour"],
-  ["MAL-S08", "MAL-S09", "Rebels win"],
-  ["MAL-S08", "MAL-S07", "Loyalists win"],
-  ["MAL-S09", "MAL-S07", "Return"],
-  ["MAL-S07", "MAL-S10", "Couronne selected"],
-  ["MAL-S11", "MAL-S11", "Continue pursuit"],
-  ["MAL-S11", "MAL-S12", "Mousillon selected"],
-  ["MAL-S10", "MAL-END-01", "Loyalists win"],
-  ["MAL-S10", "MAL-END-03", "Mallobaude wins"],
-  ["MAL-S12", "MAL-END-01", "Gilles returns"],
-  ["MAL-S12", "MAL-END-02", "Louen survives"],
-  ["MAL-S12", "MAL-END-03", "Mallobaude wins"],
+  { source: "MAL-S01", target: "MAL-S02", label: "Continue" },
+  { source: "MAL-S02", target: "MAL-REPEAT-S02", label: "Another Dukedom", curvature: 0.24 },
+  { source: "MAL-REPEAT-S02", target: "MAL-S02", label: "Try again", curvature: 0.24, layout: false },
+  { source: "MAL-S02", target: "MAL-S03", label: "Aquitaine selected" },
+  { source: "MAL-S03", target: "MAL-S04", label: "Continue" },
+  { source: "MAL-S04", target: "MAL-S05", label: "Continue" },
+  { source: "MAL-S05", target: "MAL-REPEAT-S05", label: "Another Dukedom", curvature: 0.24 },
+  { source: "MAL-REPEAT-S05", target: "MAL-S05", label: "Try again", curvature: 0.24, layout: false },
+  { source: "MAL-S05", target: "MAL-REVELATION", label: "Reveal Mallobaude" },
+  { source: "MAL-REVELATION", target: "MAL-S05", label: "Return", curvature: 0.2, layout: false },
+  { source: "MAL-REVELATION", target: "MAL-RED-DUKE", label: "Optional interlude" },
+  { source: "MAL-RED-DUKE", target: "MAL-REVELATION", label: "Return", curvature: 0.2, layout: false },
+  { source: "MAL-REVELATION", target: "MAL-ASRAI", label: "Alliance changes" },
+  { source: "MAL-ASRAI", target: "MAL-REVELATION", label: "Return", curvature: 0.2, layout: false },
+  { source: "MAL-S05", target: "MAL-S06", label: "Quenelles selected" },
+  { source: "MAL-S06", target: "MAL-S07", label: "Mallobaude wins" },
+  { source: "MAL-S06", target: "MAL-S11", label: "Louen wins" },
+  { source: "MAL-S07", target: "MAL-REPEAT-S07", label: "Another Dukedom", curvature: 0.24 },
+  { source: "MAL-REPEAT-S07", target: "MAL-S07", label: "Try again", curvature: 0.24, layout: false },
+  { source: "MAL-S07", target: "MAL-S08", label: "La Maisontaal detour" },
+  { source: "MAL-S08", target: "MAL-S09", label: "Rebels win" },
+  { source: "MAL-S08", target: "MAL-S07", label: "Loyalists win", curvature: 0.35, layout: false },
+  { source: "MAL-S09", target: "MAL-S07", label: "Return", curvature: -0.08, layout: false },
+  { source: "MAL-S07", target: "MAL-S10", label: "Couronne selected" },
+  { source: "MAL-S11", target: "MAL-REPEAT-S11", label: "Continue pursuit", curvature: 0.24 },
+  { source: "MAL-REPEAT-S11", target: "MAL-S11", label: "Continue pursuit", curvature: 0.24, layout: false },
+  { source: "MAL-S11", target: "MAL-S12", label: "Mousillon selected" },
+  { source: "MAL-S10", target: "MAL-END-01", label: "Loyalists win" },
+  { source: "MAL-S10", target: "MAL-END-03", label: "Mallobaude wins" },
+  { source: "MAL-S12", target: "MAL-END-01", label: "Gilles returns", curvature: 0.35 },
+  { source: "MAL-S12", target: "MAL-END-02", label: "Louen survives" },
+  { source: "MAL-S12", target: "MAL-END-03", label: "Mallobaude wins", curvature: -0.35 },
 ];
 
 const COLORS = {
@@ -76,6 +86,7 @@ const COLORS = {
   battle: "#9f3027",
   playable: "#c7a45b",
   ending: "#d6ba76",
+  route: "#58789b",
   dim: "#2c2925",
   edge: "#524a41",
   edgeActive: "#c7a45b",
@@ -87,6 +98,7 @@ const KIND_LABELS = {
   battle: "Narrative battle",
   playable: "Playable battle",
   ending: "Official alternate",
+  route: "Repeat route",
 };
 
 const ARROW_HEAD = {
@@ -133,6 +145,7 @@ const state = {
   hoveredNode: null,
   hoveredEdge: null,
   selectedNeighbors: new Set(),
+  authoredPositions: new Map(),
 };
 
 const graphContainer = document.querySelector("#story-graph");
@@ -152,22 +165,19 @@ async function init() {
   const graph = new Graph({ type: "directed", multi: true, allowSelfLoops: true });
   state.graph = graph;
 
-  addPrelude(graph);
+  addPrelude(graph, layoutPreludeNodes());
 
   let previousVolumeLast = null;
   const allEvents = [];
 
-  volumeResults.forEach(({ book, events, battles }, bookIndex) => {
+  volumeResults.forEach(({ book, events, battles }) => {
     const battleAssignments = assignBattlesToEvents(events, battles);
-    const directionDown = bookIndex % 2 === 0;
 
     events.forEach((event, localIndex) => {
       const matches = battleAssignments.get(event.id) || [];
       const playable = matches.some((battle) => battle.playable);
       const kind = playable ? "playable" : matches.length ? "battle" : "event";
-      const progress = events.length === 1 ? 0 : localIndex / (events.length - 1);
-      const y = directionDown ? 50 - progress * 100 : -50 + progress * 100;
-      const xOffset = kind === "playable" ? 4 : kind === "battle" ? 2 : 0;
+      const position = volumeGridPosition(book, localIndex);
       const node = {
         ...event,
         kind,
@@ -175,8 +185,8 @@ async function init() {
         book,
         volume: book.id,
         provenance: "canon",
-        x: book.x + xOffset,
-        y,
+        x: position.x,
+        y: position.y,
         url: `${book.path}#${event.chapterId}`,
       };
 
@@ -223,6 +233,8 @@ async function init() {
 
   addOfficialAlternate(graph);
   connectPreludeToCanon(graph);
+  rememberAuthoredPositions(graph);
+  restoreSavedPositions(graph);
   buildRenderer(graph);
   bindControls();
   updateTotals(allEvents);
@@ -414,16 +426,79 @@ function isPlayableSupport(support = "") {
   return /scenario|campaign|linked framework/.test(text);
 }
 
-function addPrelude(graph) {
+function volumeGridPosition(book, index) {
+  const columns = 6;
+  const row = Math.floor(index / columns);
+  const rawColumn = index % columns;
+  const column = row % 2 === 0 ? rawColumn : columns - 1 - rawColumn;
+  return {
+    x: book.x + column * 5.5,
+    y: 46 - row * 9.5,
+  };
+}
+
+function layoutPreludeNodes() {
+  const layoutGraph = new DagreGraph({ directed: true, multigraph: true });
+  layoutGraph.setGraph({
+    rankdir: "TB",
+    ranker: "network-simplex",
+    acyclicer: "greedy",
+    ranksep: 78,
+    nodesep: 92,
+    edgesep: 32,
+    marginx: 0,
+    marginy: 0,
+  });
+  layoutGraph.setDefaultEdgeLabel(() => ({}));
+
   PRELUDE_NODES.forEach((node) => {
+    layoutGraph.setNode(node.id, {
+      width: Math.min(220, Math.max(92, node.title.length * 7)),
+      height: 46,
+    });
+  });
+
+  PRELUDE_EDGES
+    .filter((edge) => edge.source !== edge.target && edge.layout !== false)
+    .forEach((edge, index) => {
+      layoutGraph.setEdge(edge.source, edge.target, { weight: 2, minlen: 1 }, `route-${index}`);
+    });
+
+  layoutDirectedGraph(layoutGraph);
+
+  const positions = PRELUDE_NODES.map((node) => layoutGraph.node(node.id));
+  const xValues = positions.map((position) => position.x);
+  const yValues = positions.map((position) => position.y);
+  const sourceBounds = {
+    minX: Math.min(...xValues),
+    maxX: Math.max(...xValues),
+    minY: Math.min(...yValues),
+    maxY: Math.max(...yValues),
+  };
+  const targetBounds = { minX: -100, maxX: -18, topY: 52, bottomY: -66 };
+  const sourceWidth = Math.max(1, sourceBounds.maxX - sourceBounds.minX);
+  const sourceHeight = Math.max(1, sourceBounds.maxY - sourceBounds.minY);
+
+  return PRELUDE_NODES.map((node) => {
+    const position = layoutGraph.node(node.id);
+    return {
+      ...node,
+      x: targetBounds.minX + ((position.x - sourceBounds.minX) / sourceWidth) * (targetBounds.maxX - targetBounds.minX),
+      y: targetBounds.topY - ((position.y - sourceBounds.minY) / sourceHeight) * (targetBounds.topY - targetBounds.bottomY),
+    };
+  });
+}
+
+function addPrelude(graph, preludeNodes) {
+  preludeNodes.forEach((node) => {
     const fullNode = {
       ...node,
       volume: "prelude",
       provenance: "prelude",
       book: { id: "prelude", roman: "P", title: "The Revolt of Mallobaude" },
-      chapterLabel: "Standalone campaign prelude",
-      chapterTitle: "The Bretonnian Civil War",
-      summary: "This campaign stage remains on the standalone Revolt of Mallobaude site.",
+      chapterLabel: node.kind === "route" ? "Campaign routing" : "Standalone campaign prelude",
+      chapterTitle: node.kind === "route" ? "Repeat route" : "The Bretonnian Civil War",
+      summary: node.summary || "This campaign stage remains on the standalone Revolt of Mallobaude site.",
       sources: [],
       battles: [],
     };
@@ -433,20 +508,20 @@ function addPrelude(graph) {
       y: node.y,
       size: node.kind === "ending" ? 9 : nodeSize(node.kind),
       color: COLORS[node.kind],
-      label: node.title,
+      label: node.label || node.title,
       type: "prelude",
       kind: node.kind,
+      routeForKind: node.routeForKind,
       volume: "prelude",
       provenance: "prelude",
-      forceLabel: false,
+      forceLabel: node.kind === "route",
     });
   });
 
-  PRELUDE_EDGES.forEach(([source, target, label], index) => {
-    const selfLoop = source === target;
+  PRELUDE_EDGES.forEach(({ source, target, label, curvature }, index) => {
     graph.addDirectedEdgeWithKey(`prelude:${index}:${source}:${target}`, source, target, {
-      type: "curved",
-      curvature: selfLoop ? 0.55 : index % 2 ? 0.14 : -0.14,
+      type: curvature === undefined ? "arrow" : "curved",
+      ...(curvature === undefined ? {} : { curvature }),
       color: "#496681",
       size: 1.2,
       label,
@@ -457,6 +532,7 @@ function addPrelude(graph) {
 
 function addOfficialAlternate(graph) {
   const id = "ARC-OFFICIAL-ALT-01";
+  const branchPoint = graph.hasNode("ARC-C5-E01") ? graph.getNodeAttributes("ARC-C5-E01") : { x: BOOKS.at(-1).x, y: 0 };
   const node = {
     id,
     title: "The apocalypse is halted",
@@ -471,8 +547,8 @@ function addOfficialAlternate(graph) {
     book: BOOKS.at(-1),
     volume: "archaon",
     provenance: "official-alternate",
-    x: 146,
-    y: -28,
+    x: branchPoint.x + 15,
+    y: branchPoint.y - 12,
     url: "../research/archaon/#scenarios-title",
   };
   state.nodes.set(id, node);
@@ -548,14 +624,17 @@ function buildRenderer(graph) {
   });
 
   state.renderer = renderer;
+  renderer.setCustomBBox(renderer.getBBox());
 
   renderer.on("enterNode", ({ node }) => {
     state.hoveredNode = node;
+    graphContainer.classList.add("is-node-hovered");
     renderer.refresh();
   });
 
   renderer.on("leaveNode", () => {
     state.hoveredNode = null;
+    if (!graphContainer.classList.contains("is-dragging-node")) graphContainer.classList.remove("is-node-hovered");
     renderer.refresh();
   });
 
@@ -571,6 +650,110 @@ function buildRenderer(graph) {
 
   renderer.on("clickNode", ({ node }) => selectNode(node, true));
   renderer.on("clickStage", () => clearSelection());
+  bindNodeDragging(renderer, graph);
+}
+
+function bindNodeDragging(renderer, graph) {
+  let draggedNode = null;
+  let positionChanged = false;
+
+  renderer.on("downNode", ({ node, event }) => {
+    draggedNode = node;
+    positionChanged = false;
+    graphContainer.classList.add("is-dragging-node");
+    graph.setNodeAttribute(node, "highlighted", true);
+    event.preventSigmaDefault();
+  });
+
+  renderer.on("moveBody", ({ event }) => {
+    if (!draggedNode) return;
+    const position = renderer.viewportToGraph(event);
+    if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) return;
+    graph.mergeNodeAttributes(draggedNode, { x: position.x, y: position.y });
+    const node = state.nodes.get(draggedNode);
+    if (node) Object.assign(node, position);
+    positionChanged = true;
+    event.preventSigmaDefault();
+    if (event.original?.cancelable) event.original.preventDefault();
+  });
+
+  const finishDragging = () => {
+    if (!draggedNode) return;
+    graph.removeNodeAttribute(draggedNode, "highlighted");
+    if (positionChanged) saveCustomPositions(graph);
+    draggedNode = null;
+    positionChanged = false;
+    graphContainer.classList.remove("is-dragging-node");
+    graphContainer.classList.remove("is-node-hovered");
+  };
+
+  renderer.getMouseCaptor().on("mouseup", finishDragging);
+  renderer.getTouchCaptor().on("touchup", finishDragging);
+}
+
+function rememberAuthoredPositions(graph) {
+  graph.forEachNode((node, attributes) => {
+    state.authoredPositions.set(node, { x: attributes.x, y: attributes.y });
+  });
+}
+
+function restoreSavedPositions(graph) {
+  const positions = readSavedPositions();
+  Object.entries(positions).forEach(([node, position]) => {
+    if (!graph.hasNode(node) || !validPosition(position)) return;
+    graph.mergeNodeAttributes(node, { x: position.x, y: position.y });
+    const record = state.nodes.get(node);
+    if (record) Object.assign(record, position);
+  });
+}
+
+function saveCustomPositions(graph) {
+  const positions = {};
+  graph.forEachNode((node, attributes) => {
+    const authored = state.authoredPositions.get(node);
+    if (!authored || (Math.abs(attributes.x - authored.x) < 0.001 && Math.abs(attributes.y - authored.y) < 0.001)) return;
+    positions[node] = { x: attributes.x, y: attributes.y };
+  });
+
+  try {
+    if (Object.keys(positions).length) localStorage.setItem(POSITION_STORAGE_KEY, JSON.stringify(positions));
+    else localStorage.removeItem(POSITION_STORAGE_KEY);
+  } catch {
+    // The graph remains draggable even when browser storage is unavailable.
+  }
+}
+
+function readSavedPositions() {
+  try {
+    const value = JSON.parse(localStorage.getItem(POSITION_STORAGE_KEY) || "{}");
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+function validPosition(position) {
+  return position && Number.isFinite(position.x) && Number.isFinite(position.y);
+}
+
+function resetNodePositions() {
+  state.graph.updateEachNodeAttributes((node, attributes) => {
+    const authored = state.authoredPositions.get(node);
+    if (!authored) return attributes;
+    const record = state.nodes.get(node);
+    if (record) Object.assign(record, authored);
+    return { ...attributes, x: authored.x, y: authored.y };
+  }, { attributes: ["x", "y"] });
+
+  try {
+    localStorage.removeItem(POSITION_STORAGE_KEY);
+  } catch {
+    // Resetting the visible layout still succeeds when storage is unavailable.
+  }
+
+  state.renderer.setCustomBBox(null);
+  state.renderer.refresh();
+  state.renderer.setCustomBBox(state.renderer.getBBox());
 }
 
 function reduceNode(node, data) {
@@ -609,6 +792,7 @@ function reduceEdge(edge, data) {
   const selectedConnection = state.selectedNode && (source === state.selectedNode || target === state.selectedNode);
   const hoveredConnection = state.hoveredNode && (source === state.hoveredNode || target === state.hoveredNode);
   const hovered = state.hoveredEdge === edge;
+  const showLabel = hovered;
 
   if (state.selectedNode) {
     const connected = selectedConnection;
@@ -629,12 +813,14 @@ function reduceEdge(edge, data) {
     next.zIndex = 7;
   }
 
-  next.forceLabel = Boolean(selectedConnection || hoveredConnection || hovered);
+  next.forceLabel = showLabel;
+  if (!showLabel) next.label = "";
   return next;
 }
 
 function nodeIsVisible(data) {
-  return state.activeVolumes.has(data.volume) && state.activeKinds.has(data.kind);
+  const kindVisible = data.kind === "route" ? state.activeKinds.has(data.routeForKind) : state.activeKinds.has(data.kind);
+  return state.activeVolumes.has(data.volume) && kindVisible;
 }
 
 function bindControls() {
@@ -724,7 +910,9 @@ function selectNode(nodeId, moveCamera = false) {
   if (moveCamera) {
     const displayData = state.renderer.getNodeDisplayData(nodeId);
     if (displayData) {
-      state.renderer.getCamera().animate({ x: displayData.x, y: displayData.y, ratio: 0.16 }, { duration: 550 });
+      const connectionCount = state.graph.degree(nodeId);
+      const ratio = connectionCount >= 5 ? 0.29 : connectionCount >= 3 ? 0.23 : 0.18;
+      state.renderer.getCamera().animate({ x: displayData.x, y: displayData.y, ratio }, { duration: 550 });
     }
   }
 }
@@ -843,16 +1031,17 @@ function renderEmptyDetails() {
       <p class="eyebrow">Select a node</p>
       <h2>The record opens here.</h2>
       <p>Choose any point in the graph—or search by title, place, or character—to see what leads into it, what follows it, and the complete supporting record.</p>
-      <div class="details-principle"><span>Visual grammar</span><p>Arrows point forward in the story. Color answers <em>what can be played?</em> The outer outline answers <em>where did this come from?</em></p></div>
+      <div class="details-principle"><span>Visual grammar</span><p>Arrows point forward, every possible route remains visible, and any node can be dragged into a clearer position. Color answers <em>what can be played?</em></p></div>
     </div>
   `;
 }
 
 function ensureNodeVisible(node) {
+  const filterKind = node.kind === "route" ? node.routeForKind : node.kind;
   state.activeVolumes.add(node.volume);
-  state.activeKinds.add(node.kind);
+  state.activeKinds.add(filterKind);
   const volumeInput = document.querySelector(`input[name="volume"][value="${node.volume}"]`);
-  const kindInput = document.querySelector(`input[name="kind"][value="${node.kind}"]`);
+  const kindInput = document.querySelector(`input[name="kind"][value="${filterKind}"]`);
   if (volumeInput) volumeInput.checked = true;
   if (kindInput) kindInput.checked = true;
 }
@@ -870,11 +1059,12 @@ function resetGraph() {
   searchInput.value = "";
   searchResults.replaceChildren();
   clearSelection();
+  resetNodePositions();
   state.renderer.getCamera().animatedReset({ duration: 500 });
 }
 
 function updateTotals(events) {
-  const graphNodes = [...state.nodes.values()];
+  const graphNodes = [...state.nodes.values()].filter((node) => node.kind !== "route");
   const battleMoments = graphNodes.filter((node) => node.kind === "battle" || node.kind === "playable").length;
   const playableMoments = graphNodes.filter((node) => node.kind === "playable").length;
   document.querySelector('[data-total="events"]').textContent = graphNodes.length;
@@ -884,6 +1074,7 @@ function updateTotals(events) {
 }
 
 function nodeSize(kind) {
+  if (kind === "route") return 4.2;
   if (kind === "playable") return 9;
   if (kind === "battle") return 7;
   if (kind === "ending") return 11;

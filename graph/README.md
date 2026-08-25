@@ -16,8 +16,12 @@ The graph deliberately keeps independent meanings independent:
 - **Fill color** identifies story events, narrative-only battles, and playable battles.
 - **Shape** distinguishes ordinary moments from endings and, later, decisions.
 - **Outer treatment** identifies provenance: double ivory for published End Times canon, blue for the standalone fan-book prelude, and no canonical ring for an official alternate.
-- **Directed edges** point from the earlier or prerequisite moment toward the later event or outcome. Selecting or hovering a node labels its immediate routes; zooming in reveals labels between visible event names.
+- **Directed edges** point from the earlier or prerequisite moment toward the later event or outcome. Selecting a node highlights its immediate routes; hovering one edge labels it directly.
+- **Every route remains visible** in the overview, including repeat routes, return paths, and links to shared conclusions. Repetition is represented by a labeled routing node and two ordinary directed edges, rather than a special self-loop renderer.
+- **The authored prelude layout minimizes crossings.** A directed layered layout orders the branching campaign lanes before fitting them into the prelude region; reverse and return paths are excluded from ranking and drawn as curved connections.
+- **The five books form compact chronological clusters, not fixed screen lanes.** Each volume follows a crossing-free snake within its cluster, and the deliberately longer inter-volume edge marks the transition to the next book. Volume names stay in the filters and node details so they remain meaningful at every zoom level.
 - **The detail panel** lists every incoming and outgoing connection for the selected node, including branch conditions and repeat loops, and can be used to step through the graph.
+- **Node positions are editable.** Dragging any node stores only that visitor's changed coordinates in local browser storage. The reset control clears those saved coordinates and restores the authored layout along with the filters and camera.
 
 Future campaign-authored decision nodes will use diamonds. They should never receive the canonical double outline merely because they branch from a canonical event.
 

@@ -90,13 +90,14 @@
           <div class="control-block graph-legend">
             <p class="control-label">Provenance</p>
             <div class="legend-row direction-row"><i class="direction-arrow" aria-hidden="true"></i><span><strong>Arrow direction</strong> Earlier event → later event</span></div>
+            <div class="legend-row"><i class="route-node" aria-hidden="true"></i><span><strong>Small blue node</strong> A repeat route back to a stage</span></div>
             <div class="legend-row"><i class="canon-ring" aria-hidden="true"></i><span><strong>Double outline</strong> Published canon</span></div>
             <div class="legend-row"><i class="prelude-ring" aria-hidden="true"></i><span><strong>Blue outline</strong> Standalone fan-book prelude</span></div>
             <div class="legend-row"><i class="alternate-square" aria-hidden="true"></i><span><strong>Square</strong> Official, noncanonical result</span></div>
             <div class="legend-row future"><i class="decision-diamond" aria-hidden="true"></i><span><strong>Diamond</strong> Future player decision</span></div>
           </div>
 
-          <button class="graph-reset" id="reset-graph" type="button">Reset view and filters</button>
+          <button class="graph-reset" id="reset-graph" type="button">Reset view, filters, and layout</button>
         </aside>
 
         <div class="graph-canvas-panel">
@@ -105,10 +106,7 @@
             <p>Assembling the five volumes…</p>
           </div>
           <div id="story-graph" class="story-graph" tabindex="0" role="img" aria-label="Interactive directed graph of the official End Times story. Use the search and filters to explore events."></div>
-          <div class="graph-book-key" aria-hidden="true">
-            <span>P · Mallobaude</span><span>I · Nagash</span><span>II · Glottkin</span><span>III · Khaine</span><span>IV · Thanquol</span><span>V · Archaon</span>
-          </div>
-          <p class="graph-instruction">Arrows point forward · Select or hover to label routes · Scroll to zoom</p>
+          <p class="graph-instruction">Drag nodes to rearrange · Positions save in this browser · Reset restores the authored layout</p>
         </div>
 
         <aside id="graph-details" class="graph-details" aria-live="polite">
@@ -118,7 +116,7 @@
             <p>Choose any point in the graph—or search by title, place, or character—to see what leads into it, what follows it, and the complete supporting record.</p>
             <div class="details-principle">
               <span>Visual grammar</span>
-              <p>Arrows point forward in the story. Color answers <em>what can be played?</em> The outer outline answers <em>where did this come from?</em></p>
+              <p>Arrows point forward, every possible route remains visible, and any node can be dragged into a clearer position. Color answers <em>what can be played?</em></p>
             </div>
           </div>
         </aside>
@@ -145,6 +143,6 @@
     </footer>
   </main>
 
-  <script type="module" src="graph.bundle.js?v=9"></script>
+  <script type="module" src="graph.bundle.js?v=12"></script>
 </body>
 </html>
